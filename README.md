@@ -3,7 +3,7 @@
   <h3>Safe. Fast. Clear.</h3>
   <p><em>A general-purpose programming language that runs on the JVM.</em></p>
 
-[![Version](https://img.shields.io/badge/version-0.9.9-536af5?style=flat-square&logo=github)](https://github.com/coderive-lang/Coderive/releases)
+[![Version](https://img.shields.io/badge/version-0.18.0-536af5?style=flat-square&logo=github)](https://github.com/coderive-lang/Coderive/releases)
 [![License](https://img.shields.io/badge/license-MIT-f5de53?style=flat-square)](LICENSE)
 
 </div>
