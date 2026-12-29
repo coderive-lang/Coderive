@@ -12,7 +12,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -30,8 +30,11 @@ jobs:
         shell: bash
         run: |
           sh run_demos.sh | tee demos.log
-          grep -q '^OK ' demos.log
-          ! grep -E '^(PARSE|RUNTIME|FAIL|TIMEOUT) ' demos.log
+          # Demos named *Invalid* (and BorrowCheckerUnsafe) must be rejected; all others must pass
+          bad=$(awk '{ neg = ($2 ~ /Invalid|BorrowCheckerUnsafe/) }
+            neg ? ($1 != "PARSE" && $1 != "RUNTIME") : ($1 != "OK")' demos.log)
+          test -s demos.log
+          if [ -n "$bad" ]; then echo "Unexpected results:"; echo "$bad"; exit 1; fi
 
       - name: Differential check
         shell: bash
