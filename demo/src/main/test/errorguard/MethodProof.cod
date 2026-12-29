@@ -1,0 +1,48 @@
+unit test.errorguard
+
+use {
+    std.math.Math
+}
+
+// Loops calling methods that cannot fail may still become formulas: these cannot finish otherwise.
+share class MethodProof {
+    fin base: int = 100
+
+    share shifted(x: int) :: r: int {
+        let y = x * 2
+        ~> (r: y + base)
+    }
+    share clamp(x: int) :: r: int {
+        if x > 10 { ~> (r: 10) }
+        ~> (r: x)
+    }
+    share tri(x: int) :: r: int {
+        ~> (r: (x * (x + 1)) / 2)
+    }
+    share both(x: int) :: r: int {
+        ~> (r: MethodProof.tri(MethodProof.shifted(x)))
+    }
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("ok " + label)
+        } else {
+            out("FAIL " + label + " got " + actual + " expected " + expected)
+        }
+    }
+
+    share main() {
+        let a = (0 to 1000000000000).collect()
+        for i of 0 to 1000000000000 { a[i] = MethodProof.shifted(i) }
+        MethodProof.check("locals and constant", "" + a[21], "142")
+        for i of 0 to 1000000000000 { a[i] = MethodProof.clamp(i) }
+        MethodProof.check("early return", "" + a[3] + " " + a[50], "3 10")
+        for i of 0 to 1000000000000 { a[i] = MethodProof.both(i) }
+        MethodProof.check("nested and divided", "" + a[1], "5253")
+        for i of 0 to 1000000000000 { a[i] = Math.abs(i - 10) }
+        MethodProof.check("library", "" + a[3], "7")
+        for i of 0 to 1000000000000 { a[i] = Core.floor(i + 0.5) }
+        MethodProof.check("floor is whole", "" + a[4], "4")
+    }
+}
+
+MethodProof.main()

@@ -1,0 +1,16 @@
+unit test.staticimportsmethodprovider
+
+share class StaticImportsMethodProvider {
+    share ping() {
+        out("PONG")
+    }
+
+    share add(a: int, b: int) {
+        out(a + b)
+    }
+}
+
+share main() {
+    out("PONG")
+    out(7)
+}

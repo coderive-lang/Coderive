@@ -1,0 +1,13 @@
+unit test.alternatives
+
+share class Alternatives {
+    share main() {
+        let ch = "b"
+        if ch == "a"|"b"|"c" { out("member: yes") } else { out("member: no") }
+        if ch == "x"|"y" { out("other: yes") } else { out("other: no") }
+        if ch != "a"|"b" { out("not-member: yes") } else { out("not-member: no") }
+        let n = 3
+        if n == 1|2|3 { out("number: yes") } else { out("number: no") }
+        if n == 4|5 { out("number2: yes") } else { out("number2: no") }
+    }
+}

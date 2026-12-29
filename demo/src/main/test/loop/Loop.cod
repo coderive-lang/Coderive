@@ -1,0 +1,79 @@
+unit test.loop
+
+share class LoopWithIOTest {
+
+share main() {
+let resultArr = (0 to 100K).collect()
+
+let start = now("s")
+for i of 0 to 5 {
+    let val = i * 2
+    out(val)
+    resultArr[i] = val
+}
+let output_time = now("s") - start
+
+out("Output-aware loop time: " + output_time + " ms")
+
+resultArr = (0 to 100K).collect()
+
+start = now("s")
+for i of 0 to 10 {
+    let val = i * 2
+    out(val)
+    resultArr[i] = val
+}
+output_time = now("s") - start
+
+out("Output-aware loop time: " + output_time + " ms")
+
+resultArr = (0 to 100K).collect()
+
+start = now("s")
+for i of 0 to 20 {
+    let val = i * 2
+    out(val)
+    resultArr[i] = val
+}
+output_time = now("s") - start
+
+out("Output-aware loop time: " + output_time + " ms")
+
+resultArr = (0 to 100K).collect()
+
+start = now("s")
+for i of 0 to 50 {
+    let val = i * 2
+    out(val)
+    resultArr[i] = val
+}
+output_time = now("s") - start
+
+out("Output-aware loop time: " + output_time + " ms")
+
+resultArr = (0 to 100K).collect()
+
+start = now("s")
+for i of 0 to 100 {
+    let val = i * 2
+    out(val)
+    resultArr[i] = val
+}
+output_time = now("s") - start
+
+out("Output-aware loop time: " + output_time + " ms")
+
+resultArr = (0 to 100K).collect()
+
+start = now("s")
+for i of 0 to 1000 {
+    let val = i * 2
+    out(val)
+    resultArr[i] = val
+}
+output_time = now("s") - start
+
+out("Output-aware loop time: " + output_time + " ms")
+
+}
+}

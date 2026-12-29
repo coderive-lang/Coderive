@@ -1,0 +1,11 @@
+unit test.selfcall
+
+share class SelfCallInvalidNoParentheses {
+    local bad(n: int) :: result: int {
+        ~> (result: ^~ + n)
+    }
+
+    share main() {
+        out(bad(1))
+    }
+}

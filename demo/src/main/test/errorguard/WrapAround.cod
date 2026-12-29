@@ -1,0 +1,14 @@
+unit test.errorguard
+
+// a[-1] is the last element, which this loop has not rewritten yet, so no lazy formula applies.
+share class WrapAround {
+    share main() {
+        let a = (0 to 9).collect()
+        for i of 0 to 9 { a[i] = a[i-1] + 1 }
+        if a[0] == 10 {
+            out("ok wrap")
+        } else {
+            out("FAIL wrap " + a[0])
+        }
+    }
+}

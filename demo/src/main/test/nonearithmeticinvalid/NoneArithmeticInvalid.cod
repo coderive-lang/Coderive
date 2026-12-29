@@ -1,0 +1,8 @@
+unit test.nonearithmeticinvalid
+
+share class NoneArithmeticInvalid {
+    share main() {
+        let r = none + 1
+        out(r)
+    }
+}

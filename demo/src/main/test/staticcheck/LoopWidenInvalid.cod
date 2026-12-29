@@ -1,0 +1,12 @@
+unit test.staticcheck
+
+share class LoopWidenInvalid {
+    local pick() :: v: int|none { ~> (v: none) }
+    share main() {
+        let c: int|none = 5
+        for i of 1 to 3 {
+            out("c " + (c + i))
+            c = pick()
+        }
+    }
+}

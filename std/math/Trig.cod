@@ -1,0 +1,134 @@
+unit std.math
+
+// Trigonometric and hyperbolic utilities.
+share class Trig {
+    fin pi: float = 3.141592653589793
+
+    share normalizeAngle(x: int|float) :: int|float {
+        let twoPi: float = 6.283185307179586
+        let y: int|float = x
+        for i of 1 to 8 {
+            if y > pi {
+                y = y - twoPi
+            } else if y < (0 - pi) {
+                y = y + twoPi
+            }
+        }
+        ~> (y)
+    }
+
+    share sin(x: int|float) :: int|float {
+        let y = Trig.normalizeAngle(x)
+        let termValue: int|float = y
+        let sum: int|float = y
+        for i of 1 to 12 {
+            let a: int = 2 * i
+            let b: int = 2 * i + 1
+            termValue = termValue * y * y / (a * b)
+            if i % 2 == 1 {
+                sum = sum - termValue
+            } else {
+                sum = sum + termValue
+            }
+        }
+        ~> (sum)
+    }
+
+    share cos(x: int|float) :: int|float {
+        let y = Trig.normalizeAngle(x)
+        let termValue: int|float = 1
+        let sum: int|float = 1
+        for i of 1 to 12 {
+            let a: int = 2 * i - 1
+            let b: int = 2 * i
+            termValue = termValue * y * y / (a * b)
+            if i % 2 == 1 {
+                sum = sum - termValue
+            } else {
+                sum = sum + termValue
+            }
+        }
+        ~> (sum)
+    }
+
+    share tan(x: int|float) :: int|float {
+        let c = Trig.cos(x)
+        if c == 0 { ~> (0) }
+        ~> (Trig.sin(x) / c)
+    }
+
+    share atan(x: int|float) :: int|float {
+        if x > 1 {
+            ~> (pi / 2 - Trig.atan(1 / x))
+        }
+        if x < (0 - 1) {
+            ~> ((0 - pi / 2) - Trig.atan(1 / x))
+        }
+        let termValue: int|float = x
+        let sum: int|float = x
+        for i of 1 to 24 {
+            let n: int = 2 * i + 1
+            termValue = termValue * x * x
+            if i % 2 == 1 {
+                sum = sum - termValue / n
+            } else {
+                sum = sum + termValue / n
+            }
+        }
+        ~> (sum)
+    }
+
+    share atan2(y: int|float, x: int|float) :: int|float {
+        if x > 0 { ~> (Trig.atan(y / x)) }
+        if x < 0 {
+            if y >= 0 { ~> (Trig.atan(y / x) + pi) }
+            ~> (Trig.atan(y / x) - pi)
+        }
+        if y > 0 { ~> (pi / 2) }
+        if y < 0 { ~> (0 - pi / 2) }
+        ~> (0)
+    }
+
+    share asin(x: int|float) :: int|float {
+        if x > 1 { ~> (pi / 2) }
+        if x < (0 - 1) { ~> (0 - pi / 2) }
+        ~> (Trig.atan2(x, Core.sqrt(1 - x * x)))
+    }
+
+    share acos(x: int|float) :: int|float {
+        ~> (pi / 2 - Trig.asin(x))
+    }
+
+    share sinh(x: int|float) :: int|float {
+        let ex = Core.exp(x)
+        let enx = Core.exp(0 - x)
+        ~> ((ex - enx) / 2)
+    }
+
+    share cosh(x: int|float) :: int|float {
+        let ex = Core.exp(x)
+        let enx = Core.exp(0 - x)
+        ~> ((ex + enx) / 2)
+    }
+
+    share tanh(x: int|float) :: int|float {
+        let c = Trig.cosh(x)
+        if c == 0 { ~> (0) }
+        ~> (Trig.sinh(x) / c)
+    }
+
+    share asinh(x: int|float) :: int|float {
+        ~> (Core.log(x + Core.sqrt(x * x + 1)))
+    }
+
+    share acosh(x: int|float) :: int|float {
+        if x < 1 { ~> (0) }
+        ~> (Core.log(x + Core.sqrt(x * x - 1)))
+    }
+
+    share atanh(x: int|float) :: int|float {
+        if x >= 1 { ~> (0) }
+        if x <= (0 - 1) { ~> (0) }
+        ~> (0.5 * Core.log((1 + x) / (1 - x)))
+    }
+}

@@ -1,0 +1,8 @@
+unit test.lambdaextraargsinvalid
+
+share class LambdaExtraArgsInvalid {
+    share main() {
+        let f = \(a: int) a
+        out(f(1, 2))
+    }
+}

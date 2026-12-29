@@ -1,0 +1,8 @@
+unit test.constantrequiresinitializerinvalid
+
+share class ConstantRequiresInitializerInvalid {
+    share main() {
+        fin limit: int
+        out(limit)
+    }
+}

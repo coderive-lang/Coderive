@@ -1,7 +1,0 @@
-unit test.helloworld
-
-share HelloWorldModule {
-	share main() {
-		out("Hello World!")
-		}
-	}

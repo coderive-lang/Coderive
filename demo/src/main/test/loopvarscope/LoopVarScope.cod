@@ -1,0 +1,30 @@
+unit test.loopvarscope
+
+share class LoopVarScope {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    share main() {
+        out("== a loop variable lives inside its loop unless the name was declared before it ==")
+
+        // Declared before: the loop reuses the variable, so it is still there afterwards.
+        let k = 0
+        for k of 1 to 3 {
+            out("inside k=" + k)
+        }
+        LoopVarScope.check("declared variable keeps the last value", "" + k, "3")
+
+        // Not declared before: the name can be used again by the next loop.
+        let total = 0
+        for i of 1 to 3 { total = total + i }
+        for i of 10 to 11 { total = total + i }
+        LoopVarScope.check("same loop variable name twice", "" + total, "27")
+    }
+}

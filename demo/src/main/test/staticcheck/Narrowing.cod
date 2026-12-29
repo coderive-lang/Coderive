@@ -1,0 +1,56 @@
+unit test.staticcheck
+
+share class Narrowing {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    local maybe(flag: bool) :: value: int|none {
+        if flag {
+            ~> (value: 41)
+        }
+        ~> (value: none)
+    }
+
+    local describe(x: int|none) :: label: text {
+        if x is none {
+            ~> (label: "none")
+        }
+        ~> (label: "int " + (x + 1))
+    }
+
+    share main() {
+        // else branch: x is int
+        let a = maybe(true)
+        let r1: text = "unset"
+        if a is none {
+            r1 = "none"
+        } else {
+            r1 = "int " + (a + 1)
+        }
+        Narrowing.check("else branch narrows to int", r1, "int 42")
+
+        // early exit: after `if x is none { ~> }` x is not none
+        Narrowing.check("early return narrows", Narrowing.describe(5), "int 6")
+        Narrowing.check("none branch", Narrowing.describe(none), "none")
+
+        // assignment of a value widens/narrows the flow type
+        let b: int|none = none
+        b = 7
+        Narrowing.check("assigned int is int", "" + (b + 1), "8")
+
+        // declared union holding a literal is that literal's type
+        let c: int|none = 3
+        Narrowing.check("initialiser narrows", "" + (c * 2), "6")
+
+        // a type known to be non-none needs no test
+        let d: int|float = 2
+        Narrowing.check("int|float arithmetic", "" + (d + 1), "3")
+    }
+}

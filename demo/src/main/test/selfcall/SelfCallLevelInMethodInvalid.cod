@@ -1,0 +1,14 @@
+unit test.selfcall
+
+share class SelfCallLevelInMethodInvalid {
+    local bad(n: int) :: result: int {
+        if n < 2 {
+            ~> (result: 1)
+        }
+        ~> (result: n * ^~0(n - 1))
+    }
+
+    share main() {
+        out(bad(4))
+    }
+}

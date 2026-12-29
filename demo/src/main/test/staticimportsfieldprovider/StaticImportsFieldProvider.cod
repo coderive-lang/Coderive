@@ -1,0 +1,16 @@
+unit test.staticimportsfieldprovider
+
+share class StaticImportsFieldProvider {
+    share pi() :: int|float {
+        ~> (314)
+    }
+
+    share scale() {
+        out(2)
+    }
+}
+
+share main() {
+    out(314)
+    out(2)
+}

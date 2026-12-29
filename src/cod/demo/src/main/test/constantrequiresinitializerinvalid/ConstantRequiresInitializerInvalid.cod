@@ -1,8 +1,0 @@
-unit test.constantrequiresinitializerinvalid
-
-share ConstantRequiresInitializerInvalid {
-    share main() {
-        LIMIT: int
-        out(LIMIT)
-    }
-}

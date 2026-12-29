@@ -1,0 +1,174 @@
+unit test.formulaguard
+
+share class FormulaGuard {
+
+share check(label: text, got: int|float, expected: int|float) {
+    if got == expected {
+        out("ok " + label)
+    } else {
+        out("FAIL " + label + " got " + got + " expected " + expected)
+    }
+}
+
+share main() {
+    let a = (0 to 10).collect()
+    for i of 0 to 10 by 2 { a[i] = 100 }
+    check("step", a[7] + a[8], 107)
+
+    let b = (0 to 10).collect()
+    for i of 0 to 10 by 2 { if i > 2 { b[i] = 100 } else { b[i] = 50 } }
+    check("stepif", b[1] + b[7] + b[4], 108)
+
+    let c = (0 to 10).collect()
+    for i of 0 to 9 { c[i] = c[i+1] * 10 }
+    check("forward", c[3], 40)
+
+    let d = (0 to 10).collect()
+    for i of 9 to 1 { d[i] = d[i-1] * 10 }
+    check("down", d[5], 40)
+
+    let e = (0 to 10).collect()
+    for i of 10 to 0 { e[i] = i * 2 }
+    check("downplain", e[4], 8)
+
+    let f = (0 to 10).collect()
+    for i of 0 to 10 { f[i] = f[i] + 1 }
+    check("self", f[4], 5)
+
+    let g = (0 to 50).collect()
+    let n = 50
+    for i of 2 to n { g[i] = g[i-1] + g[i-2] }
+    check("rec", g[10], 55)
+
+    let h = (0 to 10).collect()
+    let k = (0 to 10).collect()
+    for i of 0 to 10 { h[i] = i * 3
+     k[i] = h[i] + 1 }
+    check("two", h[7] + k[7], 43)
+
+    let m = (0 to 10).collect()
+    let n2 = (0 to 10).collect()
+    for i of 0 to 10 { m[i] = n2[i] + 1
+     n2[i] = 100 }
+    check("twolater", m[7] + n2[7], 108)
+
+    let p = (0 to 10).collect()
+    let q = (0 to 10).collect()
+    for i of 0 to 10 { q[i] = 1
+     if i > 2 { p[i] = 2 } }
+    check("twoif", q[1] + p[1] + p[5], 4)
+
+    let s = 0
+    let t = 5
+    for i of 1 to 1000000 { s = s + i
+     t = t + 1 }
+    check("sums", s + t, 500001500005)
+
+    let u = 0
+    let v = 0
+    for i of 1 to 10 { u = u + i
+     v = v + u }
+    check("sumsdep", v, 220)
+
+    let w = 0
+    let x = 0
+    for i of 1 to 4 { w = w + i
+     x = x + i * 0.5 }
+    check("sumsfrac", w + x, 15)
+
+    let y = 0
+    for i of 100 to 1 { y = y + i }
+    check("desc", y, 5050)
+
+    let z = 0
+    for i of 1000000 to 1 { z = z + i }
+    check("descbig", z, 500000500000)
+
+    let aa = 7
+    for i of 10 to 1 by 1 { aa = aa + i }
+    check("descby1", aa, 7)
+
+    let bb = 0
+    for i of 10 to 1 { if i % 3 == 0 { bb = bb + i } }
+    check("desccond", bb, 18)
+
+    let a1 = (0 to 10).collect()
+    let b1 = (0 to 10).collect()
+    let k1 = 1
+    for i of 0 to 10 { b1[i] = a1[i] + k1 }
+    a1[3] = 99
+    k1 = 50
+    check("own example", b1[3] + b1[4], 9)
+
+    let a2 = (0 to 10).collect()
+    let b2 = (0 to 10).collect()
+    let k2 = 2
+    for i of 0 to 10 { if a2[i] > k2 { b2[i] = a2[i] } else { b2[i] = k2 } }
+    a2[5] = 0
+    k2 = 9
+    check("condwrite", b2[5] + b2[1], 7)
+
+    let a3 = (0 to 10).collect()
+    let b3 = (0 to 10).collect()
+    for i of 1 to 10 { b3[i] = a3[i-1] + a3[i] }
+    a3[4] = 100
+    check("lag", b3[4] + b3[5], 16)
+
+    let a4 = (0 to 10).collect()
+    let b4 = (0 to 10).collect()
+    for i of 0 to 10 { b4[i] = a4[i] * 2 }
+    a4[2 to 6] = 0
+    check("rangewrite", b4[2] + b4[6], 16)
+
+    let a5 = (0 to 10).collect()
+    let b5 = (0 to 10).collect()
+    let c5 = (0 to 10).collect()
+    for i of 0 to 10 { b5[i] = a5[i] + 1 }
+    for i of 0 to 10 { c5[i] = b5[i] + 1 }
+    a5[3] = 100
+    b5[4] = 100
+    check("chain", c5[3] + c5[4], 11)
+
+    let a6 = (0 to 10).collect()
+    for i of 2 to 10 { a6[i] = a6[i-1] + a6[i-2] }
+    a6[5] = 1000
+    check("recwrite", a6[10] + a6[5], 1055)
+
+    let a7 = (0 to 10).collect()
+    let b7 = (0 to 10).collect()
+    for i of 0 to 10 { b7[i] = a7[i] + 1 }
+    for i of 0 to 10 { a7[i] = 100 }
+    check("laterloop", b7[3] + a7[3], 104)
+
+    let a8 = (0 to 10).collect()
+    let b8 = (0 to 10).collect()
+    for i of 0 to 10 { b8[i] = a8[0] + a8[10 - i] }
+    a8[0] = 500
+    a8[7] = 500
+    check("fixedindex", b8[3], 7)
+
+    let a9 = (0 to 1000000000000).collect()
+    let b9 = (0 to 1000000000000).collect()
+    for i of 0 to 1000000000000 { b9[i] = a9[i] * 2 }
+    a9[123456789] = 0
+    check("huge", b9[123456789], 246913578)
+
+    let l = [1, 2, 3, 4]
+    let m = (0 to 3).collect()
+    for i of 0 to 3 { m[i] = l[i] * 10 }
+    l[2] = 9
+    check("listsrc", m[2], 30)
+
+    let x = (0 to 10).collect()
+    let y = (0 to 10).collect()
+    x[0] = 1
+    y[0] = 1
+    for i of 1 to 10 {
+        x[i] = y[i-1] + x[i-1]
+        y[i] = x[i-1]
+    }
+    y[2] = 1000
+    check("coupled", x[6] + y[6], 34)
+
+}
+}

@@ -1,0 +1,50 @@
+unit test.matchwhere
+
+// match-where with variable bounds and ranges too large to expand.
+share class MatchRuntime {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("ok " + label)
+        } else {
+            out("FAIL " + label + " got " + actual + " expected " + expected)
+        }
+    }
+
+    share main() {
+        let lo = 2
+        let hi = 50
+        let r = 0
+        match n of lo to hi where n * n > 30 { r = n } else { r = 0 - 1 }
+        MatchRuntime.check("variable bounds", "" + r, "6")
+
+        match n of hi to lo where n % 7 == 0 { r = n } else { r = 0 - 1 }
+        MatchRuntime.check("descending", "" + r, "49")
+
+        match n of 1 to 100000 where n * n > 1000000 { r = n } else { r = 0 - 1 }
+        MatchRuntime.check("over 1000 candidates", "" + r, "1001")
+
+        match n of lo to hi where n > 100 { r = n } else { r = 0 - 1 }
+        MatchRuntime.check("no match", "" + r, "-1")
+
+        let seen = ""
+        match n of lo to hi by 3 where n > 6 { seen = "{n} then {n + 1}" } else { seen = "none" }
+        MatchRuntime.check("step and interpolation", seen, "8 then 9")
+
+        let n = 99
+        match n of lo to hi where n == 3 {
+            match m of n to hi where m > n * 2 { r = m * 10 + n } else { r = 0 }
+        } else { r = 0 }
+        MatchRuntime.check("nested", "" + r, "73")
+        MatchRuntime.check("outer variable afterwards", "{n}", "99")
+
+        let total = 0
+        for i of 1 to 10 {
+            match k of i to hi where k % 4 == 0 {
+                if i == 3 { skip }
+                if i == 7 { break }
+                total = total + k
+            } else { total = 0 }
+        }
+        MatchRuntime.check("skip and break reach the outer loop", "" + total, "28")
+    }
+}

@@ -1,0 +1,18 @@
+# Copy to coderive.properties (or set CODERIVE_CONFIG) and fill in your machine's paths.
+# Environment variables (CODERIVE_STORAGE_ROOT, ...) and -Dcoderive.<key> override this file.
+
+# Base directory for test data. Android: /storage/emulated/0
+storage.root=/path/to/storage
+
+# Source root of the project opened by ProjectOverview (the folder that contains src/main)
+project.root=/path/to/project/app/src/main
+
+# Optional: where NumericTest writes its results. Default: numeric_test_results.txt
+#test.output=/path/to/numeric_test_results.txt
+
+# The demo folder. The tests use it as their working directory (auto-detected if unset).
+demo.root=/path/to/Coderive/demo
+
+# Warm-up rounds run before the tests execute .cod files (default 3, 0 disables).
+# Also: --warmup=N or --no-warmup on the command line.
+#warmup.rounds=3

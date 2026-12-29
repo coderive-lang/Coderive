@@ -1,0 +1,53 @@
+unit test.steprange
+
+share class StepRange {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    share main() {
+        out("== a range reads the loop variable's name once, before the loop ==")
+
+        // No variable i exists yet, so i is 0 in the step.
+        let a = ""
+        for i of 0 to 50 by i + 10 {
+            a = a + i + " "
+        }
+        StepRange.check("undeclared i is 0", a, "0 10 20 30 40 50 ")
+
+        // A loop that finished earlier does not declare i.
+        let b = ""
+        for i of 7 to 8 {
+            b = b + i
+        }
+        let c = ""
+        for i of 0 to 50 by i + 10 {
+            c = c + i + " "
+        }
+        StepRange.check("finished loop does not declare i", c, "0 10 20 30 40 50 ")
+
+        // A variable declared earlier is used, and read once.
+        let k = 5
+        let d = ""
+        for k of 0 to 20 by k + 5 {
+            d = d + k + " "
+        }
+        StepRange.check("declared k is used once", d, "0 10 20 ")
+
+        // An enclosing loop's variable counts as declared.
+        let e = ""
+        for j of 1 to 2 {
+            for j of 0 to 6 by j + 1 {
+                e = e + j
+            }
+            e = e + "|"
+        }
+        StepRange.check("enclosing loop variable", e, "0246|036|")
+    }
+}

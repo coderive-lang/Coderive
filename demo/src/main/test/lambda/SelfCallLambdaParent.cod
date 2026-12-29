@@ -1,0 +1,22 @@
+unit test.lambda
+
+share class SelfCallLambdaParent {
+ share main() {
+  let f = 0
+  f = \(a: int) :: result: int {
+   if a <= 0 {
+    ~> (result: 0)
+   }
+   let g = 0
+   g = \(b: int) :: result: int {
+    if b <= 0 {
+     ~> (result: 0)
+    }
+    let p = ^~1(b - 1)
+    ~> (result: b + p)
+   }
+   ~> (result: g(a))
+  }
+  out(f(3))
+ }
+}

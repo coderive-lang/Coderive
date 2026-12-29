@@ -1,0 +1,31 @@
+unit test.fieldvisibility
+
+share class Holder {
+    let share open: int = 1
+    let fileOnly: int = 2
+    let local secret: int = 3
+
+    share this() {
+    }
+
+    share getSecret() :: int {
+        ~> (this.secret)
+    }
+
+    share setSecret(value: int) {
+        secret = value
+    }
+}
+
+share class FieldVisibility {
+    share main() {
+        let h = Holder()
+        out(h.open)
+        out(h.fileOnly)
+        out(h.getSecret())
+        h.open = 5
+        out(h.open)
+        h.setSecret(7)
+        out(h.getSecret())
+    }
+}

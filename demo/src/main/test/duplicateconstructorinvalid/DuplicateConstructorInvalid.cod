@@ -1,0 +1,20 @@
+unit test.duplicateconstructorinvalid
+
+share class Twice {
+    let v: int = 0
+
+    share this(a: int) {
+        v = a
+    }
+
+    share this(b: int) {
+        v = b + 1
+    }
+}
+
+share class DuplicateConstructorInvalid {
+    share main() {
+        let t = Twice(1)
+        out("should not run")
+    }
+}

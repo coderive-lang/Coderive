@@ -1,0 +1,41 @@
+unit test.math
+
+use {std.math.Math}
+
+share class LogAccuracy {
+    share checkClose(label: text, actual: int|float, expected: int|float) {
+        let diff = Math.abs(actual - expected)
+        if diff < 0.000000001 {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    share checkRel(label: text, actual: int|float, expected: int|float) {
+        let diff = Math.abs(actual - expected)
+        if diff < 0.000000001 * Math.abs(expected) {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    share main() {
+        out("== log accuracy ==")
+        LogAccuracy.checkClose("log(1)", Math.log(1), 0)
+        LogAccuracy.checkClose("log(2)", Math.log(2), 0.6931471805599453)
+        LogAccuracy.checkClose("log(1000)", Math.log(1000), 6.907755278982137)
+        LogAccuracy.checkClose("log(0.001)", Math.log(0.001), -6.907755278982137)
+        LogAccuracy.checkClose("log(1e12)", Math.log(1000000000000), 27.631021115928547)
+        LogAccuracy.checkClose("log10(1000)", Math.log10(1000), 3)
+        LogAccuracy.checkClose("log10(0.01)", Math.log10(0.01), -2)
+        LogAccuracy.checkClose("log2(1024)", Math.log2(1024), 10)
+        LogAccuracy.checkRel("log1p(1e-10)", Math.log1p(0.0000000001), 0.000000000099999999995)
+        LogAccuracy.checkRel("log1p(1e-21)", Math.log1p(0.000000000000000000001), 0.0000000000000000000009999999999999999999995)
+    }
+}

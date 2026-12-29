@@ -1,0 +1,13 @@
+unit test.safeotherclassinvalid
+
+share class Plain {
+    share f() :: int {
+        ~> (1)
+    }
+}
+
+share class SafeOtherClassInvalid {
+    share main() {
+        out(safe(Plain.f()))
+    }
+}

@@ -1,0 +1,166 @@
+unit test.explain
+
+share class CondSum {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    share main() {
+        out("== conditional sums: if i % m == r ==")
+
+        let a = 0
+        for i of 1 to 100 {
+            if i % 2 == 0 {
+                a = a + i
+            }
+        }
+        CondSum.check("evens 1..100", "" + a, "2550")
+
+        let c = 0
+        for i of 0 to 99 {
+            if i % 3 == 1 {
+                c = c + 1
+            }
+        }
+        CondSum.check("count i%3==1 over 0..99", "" + c, "33")
+
+        let s = 0
+        for i of -20 to 50 {
+            if i % 7 == 3 {
+                s = s + i * i
+            }
+        }
+        CondSum.check("squares, i%7==3 over -20..50", "" + s, "5404")
+
+        let big = 0
+        for i of 1 to 1000000000000 {
+            if i % 2 == 0 {
+                big = big + i
+            }
+        }
+        CondSum.check("evens 1..1e12", "" + big, "250000000000500000000000")
+
+        let e = 0
+        for i of 1 to 3 {
+            if i % 5 == 4 {
+                e = e + i
+            }
+        }
+        CondSum.check("no passing value", "" + e, "0")
+
+        let one = 0
+        for i of 5 to 5 {
+            if i % 5 == 0 {
+                one = one + i
+            }
+        }
+        CondSum.check("single value 5..5", "" + one, "5")
+
+        let down = 0
+        let hi = 10
+        for i of hi to 2 {
+            if i % 2 == 0 {
+                down = down + i
+            }
+        }
+        CondSum.check("descending counts down", "" + down, "30")
+
+        let init = 100
+        for i of -7 to 29 {
+            if i % 4 == 2 {
+                init = init + i * i + 1
+            }
+        }
+        CondSum.check("initial value, degree 2", "" + init, "1927")
+
+        let odd = 0
+        for i of 1 to 100 {
+            if i % 2 != 0 {
+                odd = odd + i
+            }
+        }
+        CondSum.check("!= reduces, same value", "" + odd, "2500")
+
+        let ne1 = 0
+        for i of 1 to 100 {
+            if i % 3 != 1 {
+                ne1 = ne1 + i
+            }
+        }
+        CondSum.check("ne1", "" + ne1, "3333")
+
+        let el1 = 5
+        for i of 1 to 100 {
+            if i % 4 == 0 {
+                el1 = el1 + i * i
+            } else {
+                el1 = el1 + 1
+            }
+        }
+        CondSum.check("el1", "" + el1, "88480")
+
+        let el2 = 0
+        for i of 0 to 57 {
+            if i % 5 != 2 {
+                el2 = el2 + 2 * i
+            } else {
+                el2 = el2 + i * i * i
+            }
+        }
+        CondSum.check("el2", "" + el2, "627054")
+
+        let el3 = 0
+        for i of 1 to 3 {
+            if i % 5 != 4 {
+                el3 = el3 + i
+            } else {
+                el3 = el3 + 7
+            }
+        }
+        CondSum.check("el3", "" + el3, "6")
+
+        let el4 = 0
+        for i of 20 to 1 {
+            if i % 2 == 0 {
+                el4 = el4 + i
+            } else {
+                el4 = el4 + 1
+            }
+        }
+        CondSum.check("el4", "" + el4, "120")
+
+        let neg1 = 0
+        for i of -20 to 50 {
+            if i % 7 != 3 {
+                neg1 = neg1 + i * i
+            }
+        }
+        CondSum.check("neg1", "" + neg1, "40391")
+
+        let neg2 = 0
+        for i of -30 to 30 {
+            if i % 4 == 0 {
+                neg2 = neg2 + i * i
+            } else {
+                neg2 = neg2 + 1
+            }
+        }
+        CondSum.check("neg2", "" + neg2, "4526")
+
+        let neg3 = 0
+        for i of -9 to 40 {
+            if i % 5 == 2 {
+                neg3 = neg3 + i * i
+            } else {
+                neg3 = neg3 + i
+            }
+        }
+        CondSum.check("neg3", "" + neg3, "4711")
+    }
+}

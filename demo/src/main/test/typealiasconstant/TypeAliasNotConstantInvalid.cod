@@ -1,0 +1,9 @@
+unit test.typealiasconstant
+
+share class TypeAliasNotConstantInvalid {
+    share main() {
+        let byte: type = u8
+        let n: byte = 3
+        out(n)
+    }
+}

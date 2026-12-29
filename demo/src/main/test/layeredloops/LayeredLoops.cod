@@ -1,0 +1,66 @@
+unit test.layeredloops
+
+share class LayeredLoops {
+
+share check(label: text, got: int|float, expected: int|float) {
+    if got == expected {
+        out("ok " + label)
+    } else {
+        out("FAIL " + label + " got " + got + " expected " + expected)
+    }
+}
+
+share case_layers() {
+    let a = (0 to 9).collect()
+    for i of 0 to 9 { a[i] = i * 10 }
+    for i of 2 to 9 { a[i] = a[i-2] + 1 }
+    check("chain kept", a[1], 10)
+    check("chain even", a[8], 4)
+    check("chain odd", a[9], 14)
+    let b = (0 to 9).collect()
+    b[1] = 77
+    for i of 0 to 9 { b[i] = i + 100 }
+    check("formula over element", b[1], 101)
+    for i of 0 to 9 { if i > 5 { b[i] = 1 } }
+    check("unmatched keeps older", b[1], 101)
+    check("matched is newer", b[6], 1)
+    b[6] = 9
+    check("element over formula", b[6], 9)
+    let c = (0 to 9).collect()
+    c[0 to 9] = 5
+    c[3] = 7
+    check("element over range", c[3], 7)
+    c[2 to 4] = 8
+    check("range over element", c[3], 8)
+    check("range outside", c[5], 5)
+    let big = (0 to 1000000000000).collect()
+    for i of 0 to 1000000000000 { big[i] = i * 2 }
+    for i of 0 to 1000000000000 { if i > 10 { big[i] = i * 3 } }
+    check("huge older", big[5], 10)
+    check("huge newer", big[999999999999], 2999999999997)
+    let x = (0 to 9).collect()
+    let y = x
+    for i of 1 to 9 {
+        x[i] = i * 2
+        y[i] = i * 3
+    }
+    check("alias", x[4], 12)
+    let r = (0 to 9).collect()
+    for i of 1 to 9 { r[i] = r[i-1] + 1 }
+    for i of 0 to 5 { r[i] = 100 }
+    check("recurrence rewritten", r[5], 100)
+    check("recurrence kept", r[9], 9)
+}
+
+share case_rangeafterread() {
+    let b = (0 to 11).collect()
+    check("before range write", b[2], 2)
+    b[2 to 7] = 29
+    check("range write after read", b[2], 29)
+}
+
+share main() {
+    case_layers()
+    case_rangeafterread()
+}
+}

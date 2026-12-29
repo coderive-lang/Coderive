@@ -1,0 +1,45 @@
+unit test.typesliterals
+
+share class NoneAndTypeDemo {
+    local maybe(flag: bool) :: value: text|none {
+        if flag {
+            ~> (value: "ok")
+        }
+        ~> (value: none)
+    }
+
+    share main() {
+        let a = maybe(true)
+        let b = maybe(false)
+
+        if a is none {
+            out("a=none")
+        } else {
+            out("a=" + a)
+        }
+        if b is none {
+            out("b=none")
+        } else {
+            out("b=" + b)
+        }
+        out("b-eq-none=" + (b == none))
+
+        if b is none {
+            out("b-is-none")
+        } else {
+            out("b-not-none")
+        }
+
+        if a is none {
+            out("a-is-none")
+        } else {
+            out("a-not-none")
+        }
+
+        let i = 42
+        let t = "word"
+
+        out("i-is-int=" + (i is int))
+        out("t-is-text=" + (t is text))
+    }
+}

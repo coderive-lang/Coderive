@@ -1,0 +1,12 @@
+unit test.field
+
+share class Test1 {
+let x: int = 5
+let y: int = 7
+share main() {
+let localX = 2
+let localY = 5
+out(localX + localY + 5)
+}
+
+}

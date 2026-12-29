@@ -1,0 +1,7 @@
+unit lib.sample
+
+share class Imported {
+    share hello() {
+        out("imported-hello")
+    }
+}

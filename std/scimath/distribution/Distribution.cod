@@ -1,0 +1,132 @@
+unit std.scimath.distribution
+
+use {std.math.Math}
+
+// Probability distribution helpers (PDF/CDF/PMF) for scientific workflows.
+
+share class DistributionCore {
+    share erf(x: int|float) :: int|float {
+        let sign: int|float = 1
+        let xx: int|float = x
+        if x < 0 {
+            sign = -1
+            xx = -x
+        }
+        let a1: float = 0.254829592
+        let a2: float = -0.284496736
+        let a3: float = 1.421413741
+        let a4: float = -1.453152027
+        let a5: float = 1.061405429
+        let p: float = 0.3275911
+        let t = 1 / (1 + p * xx)
+        let y = 1 - (((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t) * exp(-xx * xx)
+        ~> (sign * y)
+    }
+
+    share powReal(base: int|float, exponent: int|float) :: int|float {
+        if base <= 0 { ~> (0) }
+        ~> (exp(exponent * log(base)))
+    }
+}
+
+share class Normal {
+    share pdf(x: int|float, mu: int|float, sigma: int|float) :: int|float {
+        if sigma <= 0 { ~> (0) }
+        let z = (x - mu) / sigma
+        let den = sigma * sqrt(2 * 3.141592653589793)
+        ~> (exp(-0.5 * z * z) / den)
+    }
+
+    share cdf(x: int|float, mu: int|float, sigma: int|float) :: int|float {
+        if sigma <= 0 { ~> (0) }
+        let z = (x - mu) / (sigma * sqrt(2))
+        ~> (0.5 * (1 + DistributionCore.erf(z)))
+    }
+}
+
+share class Uniform {
+    share pdf(x: int|float, a: int|float, b: int|float) :: int|float {
+        if b <= a { ~> (0) }
+        if x < a { ~> (0) }
+        if x > b { ~> (0) }
+        ~> (1 / (b - a))
+    }
+
+    share cdf(x: int|float, a: int|float, b: int|float) :: int|float {
+        if b <= a { ~> (0) }
+        if x <= a { ~> (0) }
+        if x >= b { ~> (1) }
+        ~> ((x - a) / (b - a))
+    }
+}
+
+share class Exponential {
+    share pdf(x: int|float, lambda: int|float) :: int|float {
+        if x < 0 { ~> (0) }
+        if lambda <= 0 { ~> (0) }
+        ~> (lambda * exp(-lambda * x))
+    }
+
+    share cdf(x: int|float, lambda: int|float) :: int|float {
+        if x < 0 { ~> (0) }
+        if lambda <= 0 { ~> (0) }
+        ~> (1 - exp(-lambda * x))
+    }
+}
+
+share class Beta {
+    share betaFunc(a: int|float, b: int|float) :: int|float {
+        if a <= 0 { ~> (0) }
+        if b <= 0 { ~> (0) }
+        if floor(a) != a { ~> (0) }
+        if floor(b) != b { ~> (0) }
+        let ai: int = floor(a)
+        let bi: int = floor(b)
+        let num = factorial(ai - 1) * factorial(bi - 1)
+        let den = factorial(ai + bi - 1)
+        if den == 0 { ~> (0) }
+        ~> (num / den)
+    }
+
+    share pdf(x: int|float, a: int|float, b: int|float) :: int|float {
+        if x < 0 { ~> (0) }
+        if x > 1 { ~> (0) }
+        let betaAB = Beta.betaFunc(a, b)
+        if betaAB == 0 { ~> (0) }
+        if x == 0 {
+            if a == 1 { ~> (1 / betaAB) }
+            ~> (0)
+        }
+        if x == 1 {
+            if b == 1 { ~> (1 / betaAB) }
+            ~> (0)
+        }
+        ~> (DistributionCore.powReal(x, a - 1) * DistributionCore.powReal(1 - x, b - 1) / betaAB)
+    }
+}
+
+share class Gamma {
+    share pdf(x: int|float, k: int|float, theta: int|float) :: int|float {
+        if x < 0 { ~> (0) }
+        if k <= 0 { ~> (0) }
+        if theta <= 0 { ~> (0) }
+        if floor(k) != k { ~> (0) }
+        let ki: int = floor(k)
+        let g = factorial(ki - 1)
+        if g == 0 { ~> (0) }
+        let num = DistributionCore.powReal(x, k - 1) * exp(-x / theta)
+        let den = DistributionCore.powReal(theta, k) * g
+        if den == 0 { ~> (0) }
+        ~> (num / den)
+    }
+}
+
+share class Poisson {
+    share pmf(k: int, lambda: int|float) :: int|float {
+        if k < 0 { ~> (0) }
+        if lambda < 0 { ~> (0) }
+        let den = factorial(k)
+        if den == 0 { ~> (0) }
+        ~> (exp(-lambda) * pow(lambda, k) / den)
+    }
+}

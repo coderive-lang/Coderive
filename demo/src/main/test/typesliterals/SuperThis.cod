@@ -1,0 +1,30 @@
+unit test.typesliterals
+
+share class Parent {
+    let label: text = "parent"
+
+    share this(initial: text) {
+        label = initial
+    }
+
+    share who() :: text {
+        ~> ("P:" + this.label)
+    }
+}
+
+share class Child is Parent {
+    share this(initial: text) {
+        super.label = initial + "-via-super"
+    }
+
+    share who() :: text {
+        ~> ("C:" + this.label)
+    }
+}
+
+share class SuperThisMain {
+    share main() {
+        let c = Child("x")
+        out("super-this-ok")
+    }
+}

@@ -1,0 +1,12 @@
+unit test.staticcheck
+
+share class UnreachableElseInvalid {
+    share main() {
+        let x: none = none
+        if x is none {
+            out("none")
+        } else {
+            out("never")
+        }
+    }
+}

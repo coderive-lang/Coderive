@@ -1,0 +1,9 @@
+unit test.constantreassignmentinvalid
+
+share class ConstantReassignmentInvalid {
+    share main() {
+        fin limit = 5
+        limit = 6
+        out(limit)
+    }
+}

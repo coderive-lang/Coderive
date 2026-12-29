@@ -1,0 +1,8 @@
+unit test.staticcheck
+
+share class FieldNotNarrowedInvalid {
+    let f: int|none
+    share main() {
+        out("f " + (f + 1))
+    }
+}

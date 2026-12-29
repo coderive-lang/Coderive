@@ -1,0 +1,12 @@
+unit test.staticcheck
+
+share class BranchMergeInvalid {
+    local pick() :: v: int|none { ~> (v: none) }
+    share main() {
+        let c: int|none = pick()
+        if c is none {
+            out("x")
+        }
+        out("c " + (c + 1))
+    }
+}

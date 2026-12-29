@@ -1,0 +1,31 @@
+unit test.matchwhere
+
+class MatchWhere {
+    share main() {
+        let a = (0 to 1M).collect()
+        let k = 2
+        for i of 0 to 1M
+            match n of 3 to 9 by 3 where i % (n * k) == 0 {
+                a[i] = n
+            } else {
+                a[i] = 0
+            }
+        k = 10
+        out("a[36] = " + a[36] + " expected=3")
+        out("a[18] = " + a[18] + " expected=3")
+        out("a[7] = " + a[7] + " expected=0")
+
+        let b = (0 to 9).collect()
+        let j = 2
+        for i of 0 to 9 {
+            b[i] = i * j
+        }
+        j = 10
+        out("b[3] = " + b[3] + " expected=6")
+
+        let match = 5
+        out("match = " + match + " expected=5")
+    }
+}
+
+MatchWhere.main()

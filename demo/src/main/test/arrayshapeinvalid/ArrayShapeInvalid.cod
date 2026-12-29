@@ -1,0 +1,8 @@
+unit test.arrayshapeinvalid
+
+share class ArrayShapeInvalid {
+    share main() {
+        let bad = [1, 2, 3] + [1, 2]
+        out("unreachable: " + bad[0])
+    }
+}

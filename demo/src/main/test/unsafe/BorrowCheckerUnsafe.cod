@@ -1,0 +1,19 @@
+unit test.unsafe
+
+share unsafe class BorrowBox {
+    let buffer: u8[4]
+
+    share unsafe trigger() {
+        buffer[0] = 1
+        let p: *u8 = &buffer[0]
+        buffer[0] = 2
+        out(*p)
+    }
+}
+
+share class BorrowMain {
+    share main() {
+        let box: BorrowBox = safe(BorrowBox())
+        safe(box.trigger())
+    }
+}

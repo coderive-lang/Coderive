@@ -1,0 +1,22 @@
+unit test.io
+
+share class IOTest {
+    share main() {
+        out("Test 1 - string: ")
+        let s = in(text)
+        out("You entered:", s)
+        
+        out("\nTest 2 - integer: ")
+        let i = in(int)
+        out("You entered: ", i)
+ 
+        // Testing auto spacing       
+        out("\nTest 3 - With prompt: ")
+        let name = in(text, "Name: ")
+        outs("Hello", name)
+        out()
+        out("\nTest 4 - Boolean (enter true/false): ")
+        let b = in(bool)
+        outs("Boolean:", b)
+    }
+}

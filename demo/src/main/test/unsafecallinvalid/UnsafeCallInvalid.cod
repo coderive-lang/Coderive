@@ -1,0 +1,16 @@
+unit test.unsafecallinvalid
+
+share unsafe class Raw {
+    let value: i8 = 0
+
+    share this(v: int) {
+        value = v
+    }
+}
+
+share class UnsafeCallInvalid {
+    share main() {
+        let r = Raw(1)
+        out("should not run")
+    }
+}

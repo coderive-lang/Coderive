@@ -1,0 +1,45 @@
+unit test.rangemap
+
+share class RangeMapValues {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    share main() {
+        out("== lazy map/filter/zip on ranges ==")
+
+        let r = (1 to 5).collect()
+        let doubled = r.map(\(x) x * 2)
+        RangeMapValues.check("map on plain range", "" + doubled[0] + "," + doubled[4], "2,10")
+
+        let w = (0 to 9).collect()
+        w[3] = 50
+        let shifted = w.map(\(x) x + 1)
+        RangeMapValues.check("map sees written value", "" + shifted[3], "51")
+        RangeMapValues.check("map computes unwritten value", "" + shifted[4], "5")
+
+        let f = (0 to 9).collect()
+        for i of 0 to 9 {
+            f[i] = i * 3
+        }
+        RangeMapValues.check("loop-written range", "" + f[4], "12")
+        let chained = f.map(\(x) x + 1).map(\(x) x * 2)
+        RangeMapValues.check("chained map", "" + chained[2], "14")
+
+        let kept = f.filter(">=", 10)
+        RangeMapValues.check("filter first kept", "" + kept[0], "12")
+
+        let z = r.zip(r.map(\(x) x * 10), \(a, b) a + b)
+        RangeMapValues.check("zip", "" + z[1], "22")
+
+        let big = (0 to 1000000000).collect()
+        let bigMapped = big.map(\(x) x + 1)
+        RangeMapValues.check("huge range stays lazy", "" + bigMapped[999999999], "1000000000")
+    }
+}

@@ -1,0 +1,16 @@
+unit test.lambda
+
+share class SelfCallLambda {
+    share main() {
+        let n = 6
+        let recursiveResult = 0
+        recursiveResult = \(n: int) :: result: int {
+            if n <= 1 {
+                ~> (result: 1)
+            }
+            ~> (result: n * ^~(n - 1))
+        }
+
+        out("lambda=" + recursiveResult)
+    }
+}

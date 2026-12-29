@@ -1,0 +1,7 @@
+unit test.unresolvedinvalid
+
+share class UnresolvedNameInvalid {
+    share main() {
+        out(undefinedThing + 1)
+    }
+}

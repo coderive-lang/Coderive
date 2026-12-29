@@ -1,0 +1,10 @@
+unit test.staticcheck
+
+share class ExprIfNarrowInvalid {
+    local pick() :: v: int|none { ~> (v: none) }
+    share main() {
+        let e = pick()
+        let s: text = if e is none { "v" + (e + 1) } else { "none" }
+        out(s)
+    }
+}

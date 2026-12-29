@@ -1,0 +1,33 @@
+unit test.matchwhere
+
+// match-where scoping: nesting, the same name twice, and text interpolation.
+share class MatchNested {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("ok " + label)
+        } else {
+            out("FAIL " + label + " got " + actual + " expected " + expected)
+        }
+    }
+
+    share main() {
+        let a = 100
+        let r = 0
+        match a of 1 to 3 where a == 2 {
+            match b of 1 to 3 where a + b == 5 { r = a * 10 + b } else { r = 0 - a }
+        } else { r = 0 - 1 }
+        MatchNested.check("outer name inside inner match", "" + r, "23")
+
+        match n of 1 to 3 where n == 2 {
+            match n of 5 to 7 where n == 6 { r = n } else { r = 0 - 1 }
+            r = r * 10 + n
+        } else { r = 0 - 9 }
+        MatchNested.check("same name shadows then returns", "" + r, "62")
+
+        let n = 99
+        let seen = ""
+        match n of 1 to 5 where n == 3 { seen = "{n} then {n + 1}" } else { seen = "none" }
+        MatchNested.check("interpolation", seen, "3 then 4")
+        MatchNested.check("outer variable afterwards", "{n}", "99")
+    }
+}

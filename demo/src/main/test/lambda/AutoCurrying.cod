@@ -1,0 +1,14 @@
+unit test.lambda
+
+share class AutoCurrying {
+    share main() {
+        let sum = [1, 2, 3, 4].reduce(\(acc) \(value) acc + value, 0)
+        out("sum=" + sum)
+
+        let withIndex = [5, 6, 7].reduce(\(acc) \(value) \(idx) acc + value + idx, 0)
+        out("withIndex=" + withIndex)
+
+        let classic = [1, 2, 3, 4].reduce(\(acc, value) acc + value, 0)
+        out("classic=" + classic)
+    }
+}

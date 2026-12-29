@@ -1,0 +1,21 @@
+unit test.none
+
+share class NoneEquality {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    share main() {
+        NoneEquality.check("none == none", "" + (none == none), "true")
+        NoneEquality.check("none != none", "" + (none != none), "false")
+        NoneEquality.check("none == 0", "" + (none == 0), "false")
+        NoneEquality.check("none == empty text", "" + (none == ""), "false")
+        NoneEquality.check("none == false", "" + (none == false), "false")
+    }
+}

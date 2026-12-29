@@ -1,0 +1,32 @@
+unit test.lambda
+
+share class SelfCallLambdaConstantLevel {
+    share main() {
+        fin selfLevel = 0
+        fin parentLevel = 1
+
+        let a = 2
+        let result = 0
+        result = \(a: int) :: result: int {
+            if a <= 0 {
+                ~> (result: 0)
+            }
+
+            let b = a
+            let inner = 0
+            inner = \(b: int) :: result: int {
+                if b <= 0 {
+                    ~> (result: 0)
+                }
+
+                let same = ^~selfLevel(b - 1)
+                let up = ^~parentLevel(b - 1)
+                ~> (result: b + same + up)
+            }
+
+            ~> (result: inner)
+        }
+
+        out("const-level=" + result)
+    }
+}
