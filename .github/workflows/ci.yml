@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Build
+        run: |
+          mkdir -p out
+          javac -encoding utf-8 -d out $(find app/src/main/java -name '*.java')
+
+      - name: Run demos
+        shell: bash
+        run: |
+          sh run_demos.sh | tee demos.log
+          grep -q '^OK ' demos.log
+          ! grep -E '^(PARSE|RUNTIME|FAIL|TIMEOUT) ' demos.log
+
+      - name: Differential check
+        shell: bash
+        run: |
+          sh run_differential.sh | tee differential.log
+          grep -Eq '^compared=[1-9][0-9]* +differences=0 ' differential.log
