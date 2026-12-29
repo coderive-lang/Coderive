@@ -318,9 +318,9 @@ public final class Compiler extends Visitor<Void> {
     }
 
     private int emitRange(Expr start, Expr end, Expr step, int destReg, String context) {
-        validateNumericExpr(start, context + "start");
-        validateNumericExpr(end, context + "end");
-        if (step != null) validateNumericExpr(step, context + "step");
+        NumericExprValidator.validate(start, context + "start");
+        NumericExprValidator.validate(end, context + "end");
+        if (step != null) NumericExprValidator.validate(step, context + "step");
 
         visit(start);
         int startReg = lastExprReg;
@@ -384,85 +384,6 @@ public final class Compiler extends Visitor<Void> {
             }
         }
         return destReg;
-    }
-
-    private void validateNumericExpr(Expr expr, String context) {
-        if (expr == null) return;
-        if (expr instanceof Literal) {
-            Literal lit = (Literal) expr;
-            if (lit.kind != Literal.Kind.INT && lit.kind != Literal.Kind.FLOAT) {
-                throw new ProgramError(context + " must be numeric. Found: " + lit.kind);
-            }
-            return;
-        }
-        if (expr instanceof Identifier) return;
-        if (expr instanceof BinaryOp) {
-            BinaryOp bin = (BinaryOp) expr;
-            validateNumericExpr(bin.left, context);
-            validateNumericExpr(bin.right, context);
-            return;
-        }
-        if (expr instanceof Unary) {
-            Unary unary = (Unary) expr;
-            if ("-".equals(unary.op) || "+".equals(unary.op)) {
-                validateNumericExpr(unary.operand, context);
-                return;
-            }
-        }
-        if (expr instanceof TypeCast) {
-            TypeCast cast = (TypeCast) expr;
-            validateNumericExpr(cast.expression, context);
-            return;
-        }
-        if (expr instanceof PropertyAccess) {
-            PropertyAccess prop = (PropertyAccess) expr;
-            validateNumericExpr(prop.left, context);
-            return;
-        }
-        if (expr instanceof Literal) {
-            Literal lit = (Literal) expr;
-            if (lit.kind == Literal.Kind.TEXT) {
-                throw new ProgramError(context + " cannot be a text literal.");
-            }
-            if (lit.kind == Literal.Kind.BOOL) {
-                throw new ProgramError(context + " cannot be a boolean literal.");
-            }
-            if (lit.kind == Literal.Kind.NONE) {
-                throw new ProgramError(context + " cannot be 'none'.");
-            }
-        }
-        if (expr instanceof Array) {
-            throw new ProgramError(context + " cannot be an array literal.");
-        }
-        if (expr instanceof MethodCall) {
-            throw new ProgramError(context + " cannot be a method call.");
-        }
-        if (expr instanceof ConstructorCall) {
-            throw new ProgramError(context + " cannot be a constructor call.");
-        }
-        if (expr instanceof Lambda) {
-            throw new ProgramError(context + " cannot be a lambda.");
-        }
-        if (expr instanceof Tuple) {
-            throw new ProgramError(context + " cannot be a tuple.");
-        }
-        if (expr instanceof RangeLiteral) {
-            throw new ProgramError(context + " cannot be a range.");
-        }
-        if (expr instanceof RangeIndex) {
-            throw new ProgramError(context + " cannot be a range index.");
-        }
-        if (expr instanceof This) {
-            throw new ProgramError(context + " cannot be 'this'.");
-        }
-        if (expr instanceof Super) {
-            throw new ProgramError(context + " cannot be 'super'.");
-        }
-        if (expr instanceof ExprIf) {
-            throw new ProgramError(context + " cannot be a conditional expression.");
-        }
-
-        throw new ProgramError(context + " must be numeric. Found: " + expr.getClass().getSimpleName());
     }
 
     private static final class FunctionContext {
@@ -1485,7 +1406,7 @@ public final class Compiler extends Visitor<Void> {
     }
 
     private int compileInterpolatedString(String value) {
-        List<Object> parts = parseInterpolatedStringParts(value);
+        List<Object> parts = InterpolationParser.parse(value);
         
         if (parts.isEmpty()) {
             return createLiteralRegister("");
@@ -1534,102 +1455,6 @@ public final class Compiler extends Visitor<Void> {
         }
         
         return resultReg;
-    }
-
-    private List<Object> parseInterpolatedStringParts(String value) {
-        List<Object> parts = new ArrayList<Object>();
-        StringBuilder currentText = new StringBuilder();
-        int pos = 0;
-        boolean inEscape = false;
-        
-        while (pos < value.length()) {
-            char c = value.charAt(pos);
-            
-            if (inEscape) {
-                switch (c) {
-                    case 'n': currentText.append('\n'); break;
-                    case 't': currentText.append('\t'); break;
-                    case 'r': currentText.append('\r'); break;
-                    case 'b': currentText.append('\b'); break;
-                    case 'f': currentText.append('\f'); break;
-                    case '\\': currentText.append('\\'); break;
-                    case '"': currentText.append('"'); break;
-                    case '{': currentText.append('{'); break;
-                    default: currentText.append('\\').append(c); break;
-                }
-                inEscape = false;
-                pos++;
-                continue;
-            }
-            
-            if (c == '\\') {
-                inEscape = true;
-                pos++;
-                continue;
-            }
-            
-            if (c == '{') {
-                int endPos = findMatchingBrace(value, pos);
-                if (endPos == -1) {
-                    currentText.append('{');
-                    pos++;
-                    continue;
-                }
-                
-                if (currentText.length() > 0) {
-                    parts.add(currentText.toString());
-                    currentText.setLength(0);
-                }
-                
-                String exprText = value.substring(pos + 1, endPos);
-                Expr expr = parseInterpolationExpression(exprText);
-                parts.add(expr);
-                
-                pos = endPos + 1;
-                continue;
-            }
-            
-            currentText.append(c);
-            pos++;
-        }
-        
-        if (currentText.length() > 0) {
-            parts.add(currentText.toString());
-        }
-        
-        return parts;
-    }
-
-    private int findMatchingBrace(String str, int startPos) {
-        int depth = 0;
-        for (int i = startPos + 1; i < str.length(); i++) {
-            char c = str.charAt(i);
-            if (c == '{') {
-                depth++;
-            } else if (c == '}') {
-                if (depth == 0) {
-                    return i;
-                }
-                depth--;
-            } else if (c == '\\') {
-                i++;
-            }
-        }
-        return -1;
-    }
-
-    private Expr parseInterpolationExpression(String exprText) {
-        cod.compiler.lexer.MainLexer tempLexer = 
-            new cod.compiler.lexer.MainLexer(exprText, true);
-        List<cod.source.Token> tokens = tempLexer.tokenize();
-        
-        cod.compiler.parser.context.ParserContext subCtx = 
-            new cod.compiler.parser.context.ParserContext(tokens);
-        
-        cod.compiler.parser.ExpressionParser subParser = 
-            new cod.compiler.parser.ExpressionParser(subCtx, null, null);
-        
-        return subParser.parseExpr();
     }
 
     @Override
