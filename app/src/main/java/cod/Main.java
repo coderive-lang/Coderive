@@ -548,10 +548,6 @@ public class Main extends Runner {
         out("  inspect <file>      Decompile bytecode artifact");
         out("  decompile <file>    Same as inspect");
         out();
-        out("Environment flags:");
-        out("  COD_PTAC_MODE=interpreter|compile-only|compile-execute (default: compile-execute)");
-        out("  COD_PTAC_FALLBACK=true|false (default: true)");
-        out();
         out("Examples:");
         out("  Main program.cod");
         out("  Main program.cod -o output.txt");

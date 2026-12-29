@@ -17,7 +17,6 @@
             'js/cod/parser.js',
             'js/cod/interpreter.js',
             'js/cod/repl.js',
-            'js/coderive.js',
             'js/syntax-highlighter.js',
             'js/playground.js',
             'js/editor.js'
