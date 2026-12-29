@@ -3,7 +3,7 @@
 # Usage: run_demos.sh [--ast]
 # Classes: OK, PARSE, RUNTIME, FAIL (a check printed "FAIL <label>"), TIMEOUT.
 MODE="$1"
-CP=/home/claude/out
+CP="${CP:-$(pwd)/out}"
 cd "$(dirname "$0")"
 for f in $(find demo/src/main/test -name "*.cod" | sort); do
   rm -f demo/src/bin/*.codc   # cache is project-wide, not per entry file: never reuse it across demos

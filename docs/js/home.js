@@ -32,7 +32,7 @@
     }
 
     async function findFirstCodPath() {
-        const primaryRoot = 'src/main/cod/src/main';
+        const primaryRoot = 'demo/src/main';
         const found = await findFirstCodPathInRoot(primaryRoot);
         if (!found) {
             throw new Error(`No .cod file found under ${primaryRoot}`);

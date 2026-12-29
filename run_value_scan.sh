@@ -6,7 +6,7 @@ for m in --ast ""; do
   for f in $(find demo/src/main/test -name "*.cod" | sort); do
     case $f in *Invalid*) continue;; esac
     rm -f demo/src/bin/*.codc
-    timeout 60 java -cp ${CP:-/home/claude/out} cod.Main $f --quiet $m 2>&1 | python3 -c "
+    timeout 60 java -cp ${CP:-out} cod.Main $f --quiet $m 2>&1 | python3 -c "
 import sys,re
 n='$f'
 for l in sys.stdin:

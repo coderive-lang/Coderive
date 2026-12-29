@@ -22,7 +22,7 @@ jobs:
       - name: Update README.md version strings
         run: |
           VERSION="${{ steps.ver.outputs.version }}"
-          sed -i -E "s/Coderive v[0-9]+\.[0-9]+\.[0-9]+/Coderive v${VERSION}/g" README.md
+          sed -i -E "s/badge\/version-[0-9]+\.[0-9]+\.[0-9]+-/badge\/version-${VERSION}-/g" README.md
 
       - name: Commit updated README if changed
         run: |

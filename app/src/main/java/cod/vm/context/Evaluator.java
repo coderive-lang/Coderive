@@ -16,4 +16,6 @@ public interface Evaluator {
     ExecutionContext getCurrentContext();
     boolean shouldReturnEarly(Map<String, Object> slotValues, Set<String> slotsInCurrentPath);
     Object invokeLambda(Object callback, List<Object> arguments, ExecutionContext ctx, String ownerMethod);
+    /** Assigns a top-level variable of this file; false if there is none with this name. */
+    boolean assignTopLevel(String name, Object value, ExecutionContext ctx);
 }

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Differential check (Claude-Setup.md item 14). Runs every non-Invalid demo four ways:
+# Differential check. Runs every non-Invalid demo four ways:
 #   ast/opt, ast/noopt, compiled/opt, compiled/noopt        (noopt = -Dcoderive.optimize=false)
 # and reports any demo whose normalized output differs between them. Needs no expected values.
 # A run that times out is "skipped" for that comparison (loops that only finish thanks to a closed form
@@ -11,7 +11,7 @@ import os, re, subprocess, sys
 args = [a for a in sys.argv[1:] if a != '-v']
 verbose = '-v' in sys.argv[1:]
 flt = args[0] if args else ''
-cp = os.environ.get('CP', '/home/claude/out')
+cp = os.environ.get('CP', 'out')
 T_OPT, T_NOOPT = 60, int(os.environ.get('NOOPT_TIMEOUT', '20'))
 demos = []
 for root, _, files in os.walk('demo/src/main/test'):

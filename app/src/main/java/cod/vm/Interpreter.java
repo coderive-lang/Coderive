@@ -2,6 +2,7 @@
 // NO RUNTIME TYPE CHECKING - The parser/type checker validates types at compile time
 package cod.vm;
 
+import cod.source.TokenType.Keyword;
 import cod.vm.array.LazyArray;
 
 import cod.runtime.TailCallSignal;
@@ -1337,6 +1338,47 @@ public class Interpreter extends Visitor<Object> implements cod.runtime.NodeEval
     }
   }
 
+  /** Current values of this file's top-level variables, filled on first use. */
+  private final Map<Decl, Object> topLevelValues = new java.util.IdentityHashMap<Decl, Object>();
+
+  /** The top-level variable of this file that code running in ctx may see, or null. */
+  private Decl findTopLevel(String name, ExecutionContext ctx) {
+    Program program = vmEntry.getCurrentProgram();
+    if (program == null || program.unit == null || program.unit.types == null) return null;
+    Type owner = ctx.currentClass;
+    if (owner == null && ctx.objectInstance != null) owner = ctx.objectInstance.type;
+    // Classes from other files do not see this file's variables.
+    if (owner != null && !program.unit.types.contains(owner)) return null;
+    boolean topLevelCode = owner == null || "__StaticModule__".equals(owner.name);
+    for (Type type : program.unit.types) {
+      if (!"__StaticModule__".equals(type.name)) continue;
+      for (Decl field : type.fields) {
+        if (name.equals(field.name) && (topLevelCode || field.visibility != Keyword.LOCAL)) {
+          return field;
+        }
+      }
+    }
+    return null;
+  }
+
+  private Object topLevelValue(Decl field) {
+    if (!topLevelValues.containsKey(field)) {
+      topLevelValues.put(field, field.value == null ? null : visit(field.value));
+    }
+    return topLevelValues.get(field);
+  }
+
+  /** Assigns a top-level variable; false if there is none with this name. */
+  public boolean assignTopLevel(String name, Object value, ExecutionContext ctx) {
+    Decl field = findTopLevel(name, ctx);
+    if (field == null) return false;
+    if (!field.mutable) {
+      throw new ProgramError("Cannot reassign immutable top-level variable '" + name + "'.");
+    }
+    topLevelValues.put(field, value);
+    return true;
+  }
+
   @Override
   public Object visit(Identifier node) {
     if (node == null) {
@@ -1378,6 +1420,11 @@ public class Interpreter extends Visitor<Object> implements cod.runtime.NodeEval
           return visit(classField.value);
         }
       }
+    }
+
+    Decl topLevel = findTopLevel(name, ctx);
+    if (topLevel != null) {
+      return topLevelValue(topLevel);
     }
 
     Decl importedField = vmEntry.getImportResolver().findField(name);

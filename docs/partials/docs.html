@@ -34,18 +34,15 @@
     <div class="docs-section searchable-content" id="getting-started">
         <h2>Getting Started</h2>
         <div class="code-block">
-# Download
-curl -O https://github.com/DanexCodr/Coderive/releases/latest/download/coderive.jar
+# Build (JDK 8 or later)
+git clone https://github.com/coderive-lang/Coderive.git
+cd Coderive
+mkdir -p out
+javac -d out $(find app/src/main/java -name '*.java')
 
-# Create your first program
-echo 'unit hello
-
-share main() {
-    out("Hello, Coderive!")
-}' > hello.cod
-
-# Run it
-java -jar coderive.jar hello.cod
+# Create and run your first program
+echo 'out("Hello, Coderive!")' > hello.cod
+java -cp out cod.Main hello.cod --quiet
         </div>
     </div>
 

@@ -1896,6 +1896,9 @@ public final class Compiler extends Visitor<Void> {
         String callName = resolveCallName(node);
         int funcId = artifact.registerTable.intern(callName);
         boolean unwrapSingleSlot = !keepSlotMap && node.target == null
+                // A call on a receiver (p.name()) already returns the value itself.
+                && (node.qualifiedName == null || !node.qualifiedName.contains(".")
+                        || node.qualifiedName.equals("this." + node.name))
                 && (node.slotNames == null || node.slotNames.isEmpty())
                 && isSingleSlotLocalCallee(node);
 
@@ -1905,7 +1908,8 @@ public final class Compiler extends Visitor<Void> {
         if (node.target != null) {
             visit(node.target);
             generateTargetedCall(destReg, lastExprReg, funcId, exprArgs);
-        } else if (node.qualifiedName != null && node.qualifiedName.contains(".")) {
+        } else if (node.qualifiedName != null && node.qualifiedName.contains(".")
+                && !node.qualifiedName.equals("this." + node.name)) {
             String receiverName = node.qualifiedName.substring(0, node.qualifiedName.lastIndexOf('.'));
             int receiverReg = artifact.registerTable.intern(receiverName);
             generateTargetedCall(destReg, receiverReg, funcId, exprArgs);

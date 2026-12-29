@@ -19,6 +19,7 @@ public class Main extends Runner {
     private final VMEntry vmEntry;
     private UnitManager unitManager;
     private boolean releaseMode = true;
+    private int exitCode = 0;
 
     private static final String NAME = "MAIN";
 
@@ -77,6 +78,7 @@ public class Main extends Runner {
                     i++;
                 } else {
                     outE("Error: -o option requires an output filename.");
+                    exitCode = 1;
                 }
             } else if ("--no-fallback".equals(arg)) {
                 noFallback = true;
@@ -117,6 +119,7 @@ public class Main extends Runner {
         if (config.inputFilename == null || config.inputFilename.isEmpty()) {
             System.err.println("Error: No input file specified.");
             printHelp();
+            exitCode = 1;
             return;
         }
 
@@ -134,6 +137,7 @@ public class Main extends Runner {
                 System.err.println("Parse error: " + e.getMessage());
                 System.err.println();
                 System.err.println("Please fix the syntax error and try again.");
+                exitCode = 1;
                 return;
             } catch (LexError e) {
                 DebugSystem.error(NAME + LOG_TAG, "Lex error: " + e.getMessage());
@@ -141,6 +145,7 @@ public class Main extends Runner {
                 System.err.println("Syntax Error: " + e.getMessage());
                 System.err.println();
                 System.err.println("Please fix the syntax error and try again.");
+                exitCode = 1;
                 return;
             } catch (Exception e) {
                 DebugSystem.error(NAME + LOG_TAG, "Unexpected error during parsing: " + e.getMessage());
@@ -150,6 +155,7 @@ public class Main extends Runner {
             if (ast == null) {
                 System.err.println("Error: Parsing failed, AST is null.");
                 System.err.println("This indicates an internal parser error. Please report this bug.");
+                exitCode = 1;
                 return;
             }
             DebugSystem.stopTimer("parsing");
@@ -198,12 +204,14 @@ public class Main extends Runner {
             System.err.println("  -f        : Full compilation (both containers)");
             System.err.println("  -ast      : AST only compilation (project-ast.codc only)");
             System.err.println("  (no flag): Compiled only (project.codc only)");
+            exitCode = 1;
             return;
         }
         
         if (sourceFile == null) {
             System.err.println("Error: No source file specified");
             System.err.println("Usage: Main compile <filename> [-f|-ast|-r]");
+            exitCode = 1;
             return;
         }
 
@@ -224,11 +232,13 @@ public class Main extends Runner {
             DebugSystem.error(NAME + LOG_TAG, "Parse error during compile: " + e.getMessage());
             System.err.println("Parse error: " + e.getMessage());
             System.err.println("Cannot compile due to syntax errors.");
+            exitCode = 1;
             return;
         }
         
         if (ast == null) {
             System.err.println("Error: Failed to parse source file");
+            exitCode = 1;
             return;
         }
         
@@ -279,9 +289,11 @@ public class Main extends Runner {
                 }
             } else {
                 System.err.println("Error: Could not determine project root");
+                exitCode = 1;
             }
         } else {
             System.err.println("Error: Could not find src/main/ structure");
+            exitCode = 1;
         }
     }
 
@@ -324,6 +336,7 @@ public class Main extends Runner {
                     outputFile = args[++i];
                 } else {
                     System.err.println("Error: -o requires a filename");
+                    exitCode = 1;
                     return;
                 }
             } else if ("-h".equals(arg) || "--help".equals(arg)) {
@@ -333,6 +346,7 @@ public class Main extends Runner {
                 targetFile = arg;
             } else {
                 System.err.println("Unknown option: " + arg);
+                exitCode = 1;
                 printInspectHelp();
                 return;
             }
@@ -340,6 +354,7 @@ public class Main extends Runner {
         
         if (targetFile == null) {
             System.err.println("Error: No file specified for inspection");
+            exitCode = 1;
             printInspectHelp();
             return;
         }
@@ -347,6 +362,7 @@ public class Main extends Runner {
         File file = new File(targetFile);
         if (!file.exists()) {
             System.err.println("Error: File not found: " + targetFile);
+            exitCode = 1;
             return;
         }
         
@@ -378,6 +394,7 @@ public class Main extends Runner {
             
         } catch (Exception e) {
             System.err.println("Error during inspection: " + e.getMessage());
+            exitCode = 1;
         }
     }
 
@@ -434,6 +451,13 @@ public class Main extends Runner {
             DebugSystem.debug(NAME + LOG_TAG, "No imports, skipping index/bytecode generation");
         }
 
+        // The bytecode VM has no storage for top-level variables yet, so such files run on the
+        // AST interpreter. That keeps the results of both modes the same.
+        if (vmEntry.isCompiledMode() && hasTopLevelVariables(ast)) {
+            cod.runtime.LoopReport.setMode("AST (file has top-level variables)");
+            vmEntry.setExecutionMode(VMEntry.AST);
+        }
+
         // If AST mode is forced or compiled mode is not available, use AST
         if (forceInterpreter || vmEntry.isASTMode()) {
             DebugSystem.info(NAME + LOG_TAG, "Using AST interpreter");
@@ -446,21 +470,16 @@ public class Main extends Runner {
         if (vmEntry.isCompiledMode() && unitManager != null && ast != null && ast.unit != null) {
             Type entryType = findMainType(ast);
             if (entryType != null) {
-                // --explain needs the compiler's decisions, which a cached artifact does not replay.
-                Artifact artifact = cod.runtime.LoopReport.isEnabled()
-                        ? null : unitManager.loadArtifact(ast.unit.name, entryType.name);
-                
-                if (artifact == null) {
-                    DebugSystem.info(NAME + LOG_TAG, "Cache miss, compiling with release mode: " + releaseMode);
-                    vmEntry.setCurrentProgram(ast);
-                    cod.compiler.Compiler compiler = new cod.compiler.Compiler(releaseMode);
-                    compiler.setKnownTypes(ast.unit.types);
-                    artifact = compiler.compile(ast.unit.name, entryType);
-                    if (artifact != null) {
-                        Map<Type, Artifact> single = new java.util.LinkedHashMap<Type, Artifact>();
-                        single.put(entryType, artifact);
-                        unitManager.saveAll(ast.unit.name, single, BuildState.COMPILED_ONLY);
-                    }
+                // Always compile from the current source. A cached artifact is not checked against
+                // the source for files without imports, so it could run an older program.
+                vmEntry.setCurrentProgram(ast);
+                cod.compiler.Compiler compiler = new cod.compiler.Compiler(releaseMode);
+                compiler.setKnownTypes(ast.unit.types);
+                Artifact artifact = compiler.compile(ast.unit.name, entryType);
+                if (artifact != null) {
+                    Map<Type, Artifact> single = new java.util.LinkedHashMap<Type, Artifact>();
+                    single.put(entryType, artifact);
+                    unitManager.saveAll(ast.unit.name, single, BuildState.COMPILED_ONLY);
                 }
                 
                 if (artifact != null) {
@@ -487,6 +506,14 @@ public class Main extends Runner {
 
         vmEntry.run(ast);
         DebugSystem.info(NAME + LOG_TAG, "Program interpretation completed");
+    }
+
+    private boolean hasTopLevelVariables(Program ast) {
+        if (ast.unit == null || ast.unit.types == null) return false;
+        for (Type type : ast.unit.types) {
+            if ("__StaticModule__".equals(type.name) && !type.fields.isEmpty()) return true;
+        }
+        return false;
     }
 
     private void printHelp() {
@@ -543,6 +570,9 @@ public class Main extends Runner {
         try {
             Main runner = new Main();
             runner.run(args);
+            if (runner.exitCode != 0) {
+                System.exit(runner.exitCode);
+            }
         } catch (ParseError e) {
             System.err.println();
             System.err.println("Syntax Error: " + e.getMessage());

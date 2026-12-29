@@ -5,7 +5,7 @@ Usage: CP=<class dir> python3 fuzz_split.py [count] [first_seed]
 """
 import os, random, shutil, subprocess, sys, tempfile
 
-CP = os.environ.get('CP', '/home/claude/out')
+CP = os.environ.get('CP', 'out')
 PER_PROGRAM = 12
 
 

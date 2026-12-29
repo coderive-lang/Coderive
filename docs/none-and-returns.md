@@ -1,6 +1,6 @@
 # `none`, `~> ()`, and `is none`
 
-Status: agreed rules, not yet implemented.
+Status: partly implemented. See sections 2.4 and 4.4 of language-spec.md.
 
 ## Values and types
 

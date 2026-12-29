@@ -621,7 +621,10 @@ public class MainParser extends BaseParser implements cod.compiler.ast.node.Lazy
 
     private boolean isTopLevelFieldDeclaration() {
         int offset = 0;
-        if (is(next(offset), LET)) {
+        if (is(next(offset), SHARE, LOCAL)) {
+            offset++;
+        }
+        if (is(next(offset), LET, FIN)) {
             offset++;
         }
         if (is(next(offset), SHARE, LOCAL)) {
@@ -630,10 +633,7 @@ public class MainParser extends BaseParser implements cod.compiler.ast.node.Lazy
         if (!is(next(offset), ID)) {
             return false;
         }
-        if (!is(next(offset + 1), COLON)) {
-            return false;
-        }
-        return true;
+        return is(next(offset + 1), COLON);
     }
 
     private Type findOrCreateImplicitType(Unit unit, String typeName) {

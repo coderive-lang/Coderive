@@ -541,11 +541,10 @@ public class AssignmentHandler {
         }
         
         if (ctx.objectInstance != null && ctx.objectInstance.type != null) {
-            Object fieldValue = vmEntry.getConstructorResolver()
-                .getFieldFromHierarchy(ctx.objectInstance.type, varName, ctx);
-            if (fieldValue != null) {
-                Decl field = findFieldInHierarchy(ctx.objectInstance.type, varName, ctx);
-                if (field != null && !field.mutable) {
+            // Look for the declaration, not the value: an unassigned field holds null.
+            Decl field = findFieldInHierarchy(ctx.objectInstance.type, varName, ctx);
+            if (field != null) {
+                if (!field.mutable) {
                     throw new ProgramError(
                         "Cannot reassign immutable field '" + varName + "'. " +
                         "Declare field with 'let' to make it mutable."
@@ -554,6 +553,10 @@ public class AssignmentHandler {
                 ctx.setObjectField(varName, newValue);
                 return newValue;
             }
+        }
+        
+        if (interpreter.assignTopLevel(varName, newValue, ctx)) {
+            return newValue;
         }
         
         throw new ProgramError("Variable '" + varName + "' not declared. Declare it first using 'let' or 'fin'.");

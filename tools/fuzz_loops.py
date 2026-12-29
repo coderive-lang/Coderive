@@ -9,7 +9,7 @@ Replay one seed:  python3 fuzz_loops.py --seed 123 --count 1   (same flags as th
 """
 import argparse, os, random, re, shutil, subprocess, sys, tempfile, time
 
-CP = os.environ.get('CP', '/home/claude/out')
+CP = os.environ.get('CP', 'out')
 CONFIGS = [('ast-noopt', True, False), ('ast-opt', True, True),
            ('compiled-noopt', False, False), ('compiled-opt', False, True)]
 
