@@ -1,0 +1,68 @@
+unit test.array
+
+use {
+    std.math.*
+}
+
+// Returns an int[] through a named return slot
+local test2() :: arr: int[] {
+    ~> (arr: [1, 2, 3])
+}
+
+    share main() {
+        // Array declaration and initialization
+        let numbers: int[] = [1, 2, 3, 4, 5]
+        out("Array: " + numbers)
+        
+        // Array access
+        out("First element: " + numbers[0])
+        out("Third element: " + numbers[2])
+        
+        // String array
+        let names: text[] = ["Alice", "Bob", "Charlie"]
+        out("Names: " + names)
+        out("Second name: " + names[1])
+        
+        // Array assignment
+        numbers[0] = 100
+        out("After assignment - First element: " + numbers[0])
+        
+        // Empty array
+        let empty = []
+        out("Empty array: " + empty)
+        
+        // Single element array
+        let single: [] = [42]
+        out("Single element: " + single[0])
+        
+        let x = (1 to 10).collect()
+        out("Simple natural array: " + x[2])
+        
+        out("Big number: " + 9Qi)
+        
+        x = (168 to 9Qi by 2).collect()
+        out("Natural array with large upper bound (9Qi) and step 2: ")
+        out("Before mutation: " + x[20000])
+        x[20000] = 99999
+        out("After mutation: " + x[20000])
+        
+        x = [1 to 10]
+        out("Simple nested natural array: " + x[0][2])
+        
+        x = [1 to 10, 2 to 100 by 2]
+        out("Nested natural array: " + x[1][5])
+        
+        x = (0 to 52).collect()
+        out("Alphabet natural array: " + x[52])
+        
+        let rng = (1 to 10).collect()
+        let container = [rng]
+        out(rng[5])
+        out(container[0][1])
+        out(container[0][5])
+
+        // Test string formatting
+        out("Test: |" + "trailing space " + "|")
+        out("Number: " + 40168)
+        out(9Qi)
+    }

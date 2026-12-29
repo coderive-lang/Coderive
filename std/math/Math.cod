@@ -1,0 +1,262 @@
+unit std.math
+
+// Standard math facade and core numeric utilities used by Coderive programs.
+// Re-exports trigonometry, random, number theory, linear algebra, and statistics helpers.
+
+use {std.math.Trig}
+use {std.math.NumberTheory}
+use {std.math.Random}
+use {std.math.LinearAlgebra}
+use {std.math.Stats}
+
+share class Math {
+    fin pi: float = 3.141592653589793
+    fin e: float = 2.718281828459045
+    fin tau: float = 6.283185307179586
+    fin phi: float = 1.618033988749895
+
+    share fibonacci(n: int) :: int|float {
+        if n < 0 { ~> (0) }
+        if n == 0 { ~> (0) }
+        if n == 1 { ~> (1) }
+        // Iterative form avoids parser/runtime issues hit by lambda-based self recursion here.
+        let a: int|float = 0
+        let b: int|float = 1
+        for i of 2 to n by 1 {
+            let nextValue = a + b
+            a = b
+            b = nextValue
+        }
+        ~> (b)
+    }
+    fin catalan: [] = [1, 1, 2, 5, 14, 42, 132, 429]
+
+    share abs(x: int|float) :: int|float { ~> (Core.abs(x)) }
+    share sign(x: int|float) :: int|float { ~> (Core.sign(x)) }
+    share min(a: int|float, b: int|float) :: int|float { ~> (Core.min(a, b)) }
+    share max(a: int|float, b: int|float) :: int|float { ~> (Core.max(a, b)) }
+    share lerp(a: int|float, b: int|float, t: int|float) :: int|float { ~> (Core.lerp(a, b, t)) }
+    share floor(x: int|float) :: int|float { ~> (Core.floor(x)) }
+    share ceil(x: int|float) :: int|float { ~> (Core.ceil(x)) }
+    share round(x: int|float) :: int|float { ~> (Core.round(x)) }
+    share trunc(x: int|float) :: int|float { ~> (Core.trunc(x)) }
+    share frac(x: int|float) :: int|float { ~> (Core.frac(x)) }
+    share pow(base: int|float, exponent: int) :: int|float { ~> (Core.pow(base, exponent)) }
+    share sqrt(x: int|float) :: int|float { ~> (Core.sqrt(x)) }
+    share cbrt(x: int|float) :: int|float { ~> (Core.cbrt(x)) }
+    share hypot(a: int|float, b: int|float) :: int|float { ~> (Core.hypot(a, b)) }
+    share square(x: int|float) :: int|float { ~> (Core.square(x)) }
+    share cube(x: int|float) :: int|float { ~> (Core.cube(x)) }
+    share exp(x: int|float) :: int|float { ~> (Core.exp(x)) }
+    share expm1(x: int|float) :: int|float { ~> (Core.expm1(x)) }
+    share log(x: int|float) :: int|float { ~> (Core.log(x)) }
+    share log10(x: int|float) :: int|float { ~> (Core.log10(x)) }
+    share log2(x: int|float) :: int|float { ~> (Core.log2(x)) }
+    share log1p(x: int|float) :: int|float { ~> (Core.log1p(x)) }
+    share sin(x: int|float) :: int|float { ~> (Trig.sin(x)) }
+    share cos(x: int|float) :: int|float { ~> (Trig.cos(x)) }
+    share tan(x: int|float) :: int|float { ~> (Trig.tan(x)) }
+    share asin(x: int|float) :: int|float { ~> (Trig.asin(x)) }
+    share acos(x: int|float) :: int|float { ~> (Trig.acos(x)) }
+    share atan(x: int|float) :: int|float { ~> (Trig.atan(x)) }
+    share atan2(y: int|float, x: int|float) :: int|float { ~> (Trig.atan2(y, x)) }
+    share sinh(x: int|float) :: int|float { ~> (Trig.sinh(x)) }
+    share cosh(x: int|float) :: int|float { ~> (Trig.cosh(x)) }
+    share tanh(x: int|float) :: int|float { ~> (Trig.tanh(x)) }
+    share asinh(x: int|float) :: int|float { ~> (Trig.asinh(x)) }
+    share acosh(x: int|float) :: int|float { ~> (Trig.acosh(x)) }
+    share atanh(x: int|float) :: int|float { ~> (Trig.atanh(x)) }
+    share toRadians(x: int|float) :: int|float { ~> (Core.toRadians(x)) }
+    share toDegrees(x: int|float) :: int|float { ~> (Core.toDegrees(x)) }
+    share gcd(a: int, b: int) :: int|float { ~> (NumberTheory.gcd(a, b)) }
+    share lcd(a: int, b: int) :: int|float { ~> (NumberTheory.lcd(a, b)) }
+    share lcm(a: int, b: int) :: int|float { ~> (NumberTheory.lcm(a, b)) }
+    share isPrime(n: int) :: int|float { ~> (NumberTheory.isPrime(n)) }
+    share nextPrime(n: int) :: int|float { ~> (NumberTheory.nextPrime(n)) }
+    share prevPrime(n: int) :: int|float { ~> (NumberTheory.prevPrime(n)) }
+    share factorize(n: int) :: [] { ~> (NumberTheory.factorize(n)) }
+    share factorial(n: int) :: int|float { ~> (NumberTheory.factorial(n)) }
+    share binomial(n: int, k: int) :: int|float { ~> (NumberTheory.binomial(n, k)) }
+    share permutations(n: int, k: int) :: int|float { ~> (NumberTheory.permutations(n, k)) }
+    share combinations(n: int, k: int) :: int|float { ~> (NumberTheory.combinations(n, k)) }
+    share random() :: int|float { ~> (Random.random()) }
+    share random(max: int) :: int|float { ~> (Random.random(max)) }
+    share random(min: int, max: int) :: int|float { ~> (Random.random(min, max)) }
+    share randomGaussian() :: int|float { ~> (Random.randomGaussian()) }
+    share randomSeed(seed: int) { Random.randomSeed(seed) }
+    share dot(a: [], b: []) :: int|float { ~> (LinearAlgebra.dot(a, b)) }
+    share cross(a: [], b: []) :: [] { ~> (LinearAlgebra.cross(a, b)) }
+    share magnitude(a: []) :: int|float { ~> (LinearAlgebra.magnitude(a)) }
+    share normalize(a: []) :: [] { ~> (LinearAlgebra.normalize(a)) }
+    share matmul(a: [], b: []) :: [] { ~> (LinearAlgebra.matmul(a, b)) }
+    share transpose(a: []) :: [] { ~> (LinearAlgebra.transpose(a)) }
+    share identity(n: int) :: [] { ~> (LinearAlgebra.identity(n)) }
+    share determinant(a: []) :: int|float { ~> (LinearAlgebra.determinant(a)) }
+    share mean(values: []) :: int|float { ~> (Stats.mean(values)) }
+    share median(values: []) :: int|float { ~> (Stats.median(values)) }
+    share mode(values: []) :: int|float { ~> (Stats.mode(values)) }
+    share variance(values: []) :: int|float { ~> (Stats.variance(values)) }
+    share stddev(values: []) :: int|float { ~> (Stats.stddev(values)) }
+    share runningMean(values: []) :: [] { ~> (Stats.runningMean(values)) }
+    share runningStddev(values: []) :: [] { ~> (Stats.runningStddev(values)) }
+}
+
+share class Core {
+    fin pi: float = 3.141592653589793
+    fin e: float = 2.718281828459045
+
+    share abs(x: int|float) :: int|float {
+        if x < 0 {
+            ~> (-x)
+        }
+        ~> (x)
+    }
+
+    share sign(x: int|float) :: int|float {
+        if x > 0 { ~> (1) }
+        if x < 0 { ~> (-1) }
+        ~> (0)
+    }
+
+    share min(a: int|float, b: int|float) :: int|float {
+        if a < b { ~> (a) }
+        ~> (b)
+    }
+
+    share max(a: int|float, b: int|float) :: int|float {
+        if a > b { ~> (a) }
+        ~> (b)
+    }
+
+    share lerp(a: int|float, b: int|float, t: int|float) :: int|float {
+        ~> (a + (b - a) * t)
+    }
+
+    share trunc(x: int|float) :: int|float {
+        ~> (x - (x % 1))
+    }
+
+    share floor(x: int|float) :: int|float {
+        let t = Core.trunc(x)
+        if x < t {
+            ~> (t - 1)
+        }
+        ~> (t)
+    }
+
+    share ceil(x: int|float) :: int|float {
+        let t = Core.trunc(x)
+        if x > t {
+            ~> (t + 1)
+        }
+        ~> (t)
+    }
+
+    share round(x: int|float) :: int|float {
+        if x >= 0 {
+            ~> (Core.floor(x + 0.5))
+        }
+        ~> (Core.ceil(x - 0.5))
+    }
+
+    share frac(x: int|float) :: int|float {
+        ~> (x - Core.floor(x))
+    }
+
+    share square(x: int|float) :: int|float { ~> (x * x) }
+    share cube(x: int|float) :: int|float { ~> (x * x * x) }
+
+    share pow(base: int|float, exponent: int) :: int|float {
+        if exponent == 0 { ~> (1) }
+        if exponent < 0 {
+            ~> (1 / Core.pow(base, -exponent))
+        }
+        let outValue: int|float = 1
+        for i of 1 to exponent by 1 {
+            outValue = outValue * base
+        }
+        ~> (outValue)
+    }
+
+    share sqrt(x: int|float) :: int|float {
+        if x <= 0 { ~> (0) }
+        let guess: int|float = x
+        for i of 1 to 16 {
+            guess = (guess + x / guess) / 2
+        }
+        ~> (guess)
+    }
+
+    share cbrt(x: int|float) :: int|float {
+        if x == 0 { ~> (0) }
+        let guess: int|float = x
+        for i of 1 to 16 {
+            guess = (2 * guess + (x / (guess * guess))) / 3
+        }
+        ~> (guess)
+    }
+
+    share hypot(a: int|float, b: int|float) :: int|float {
+        ~> (Core.sqrt(a * a + b * b))
+    }
+
+    share exp(x: int|float) :: int|float {
+        // Range reduction: exp(x) = exp(x / 2^k) ^ (2^k), with |x / 2^k| <= 0.5.
+        // The 20-term Taylor series is accurate on that small range.
+        let r: int|float = x
+        let k: int|float = 0
+        for i of 1 to 60 {
+            if any[r > 0.5, r < -0.5] {
+                r = r / 2
+                k = k + 1
+            }
+        }
+        let term: int|float = 1
+        let sum: int|float = 1
+        for i of 1 to 20 {
+            term = term * r / i
+            sum = sum + term
+        }
+        for i of 1 to 60 {
+            if i <= k {
+                sum = sum * sum
+            }
+        }
+        ~> (sum)
+    }
+
+    share expm1(x: int|float) :: int|float {
+        ~> (Core.exp(x) - 1)
+    }
+
+    share log(x: int|float) :: int|float {
+        if x <= 0 { ~> (0) }
+        // Range reduction: divide or multiply by e until m is in [1/e, e],
+        // so Newton's method only sees arguments where the Taylor exp is accurate.
+        let m: int|float = x
+        let k: int|float = 0
+        for i of 1 to 1200 {
+            if m > 2.718281828459045 {
+                m = m / 2.718281828459045
+                k = k + 1
+            }
+            if m < 0.36787944117144233 {
+                m = m * 2.718281828459045
+                k = k - 1
+            }
+        }
+        let y: int|float = 0
+        for i of 1 to 12 {
+            let eY = Core.exp(y)
+            y = y - (eY - m) / eY
+        }
+        ~> (k + y)
+    }
+
+    share log10(x: int|float) :: int|float { ~> (Core.log(x) / Core.log(10)) }
+    share log2(x: int|float) :: int|float { ~> (Core.log(x) / Core.log(2)) }
+    share log1p(x: int|float) :: int|float { ~> (Core.log(1 + x)) }
+
+    share toRadians(x: int|float) :: int|float { ~> (x * pi / 180) }
+    share toDegrees(x: int|float) :: int|float { ~> (x * 180 / pi) }
+}

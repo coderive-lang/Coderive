@@ -1,0 +1,9 @@
+unit test.staticcheck
+
+share class ReassignNoneInvalid {
+    share main() {
+        let c: int|none = 5
+        c = none
+        out("c " + (c + 1))
+    }
+}

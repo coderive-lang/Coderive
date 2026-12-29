@@ -1,0 +1,55 @@
+unit test.staticcheck
+
+share class FlowTyping {
+    let f: int|none
+    local pick(flag: bool) :: v: int|none {
+        if flag { ~> (v: 1) }
+        ~> (v: none)
+    }
+    share main() {
+        let a = pick(true)
+        // else-if chain
+        if a is none {
+            out("n")
+        } else if a > 0 {
+            out("pos " + (a + 1))
+        } else {
+            out("neg")
+        }
+        // nested narrowing, both merge
+        let b: int|none = pick(false)
+        let b2: int|none = b
+        if b is none {
+            b2 = pick(true)
+        }
+        // loop: reassigned inside, tested inside
+        let c: int|none = 5
+        for i of 1 to 3 {
+            if c is none {
+                out("c none")
+            } else {
+                out("c " + (c + i))
+            }
+            c = pick(true)
+        }
+        // early exit in a loop with skip
+        for j of 1 to 3 {
+            let d = pick(true)
+            if d is none { skip }
+            out("d " + (d + j))
+        }
+        // expression-if
+        let e = pick(true)
+        let s: text = if e is none { "none" } else { "v" + (e + 1) }
+        // shadowing: local text hides int|none field
+        let f: text = "x"
+        out(f + "y")
+        // compound assignment
+        let n: int = 1
+        n = n + 2
+        // tuple / numeric widening
+        let g: float = 1
+        let h: int|float = 2.5
+        out("" + (g + h))
+    }
+}

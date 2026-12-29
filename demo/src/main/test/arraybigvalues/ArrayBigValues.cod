@@ -1,0 +1,44 @@
+unit test.arraybigvalues
+
+share class ArrayBigValues {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    share main() {
+        out("== array elements past the long range are kept, not truncated or lost ==")
+
+        let a = (0 to 4).collect()
+        a[0] = 9223372036854775807
+        a[1] = a[0] + 1
+        a[2] = a[1] * 2
+        a[3] = 0 - a[1]
+        ArrayBigValues.check("largest long is kept", "" + a[0], "9223372036854775807")
+        ArrayBigValues.check("2^63 is kept (one past the long range)", "" + a[1], "9223372036854775808")
+        ArrayBigValues.check("2^64 is kept", "" + a[2], "18446744073709551616")
+        ArrayBigValues.check("-2^63 is kept", "" + a[3], "-9223372036854775808")
+        ArrayBigValues.check("an unwritten element keeps its default", "" + a[4], "4")
+
+        let p = (0 to 200).collect()
+        let q = (0 to 200).collect()
+        p[0] = 1
+        p[1] = 2
+        q[0] = 0
+        q[1] = 1
+        for i of 2 to 200 {
+            p[i] = p[i-1] + q[i-1]
+            q[i] = p[i-1] - q[i-1]
+        }
+        ArrayBigValues.check("recurrence a[10]", "" + p[10], "48")
+        ArrayBigValues.check("recurrence a[124] just under 2^63", "" + p[124], "6917529027641081856")
+        ArrayBigValues.check("recurrence a[125] is 2^63", "" + p[125], "9223372036854775808")
+        ArrayBigValues.check("recurrence a[150]", "" + p[150], "56668397794435742564352")
+        ArrayBigValues.check("recurrence b[150]", "" + q[150], "18889465931478580854784")
+    }
+}

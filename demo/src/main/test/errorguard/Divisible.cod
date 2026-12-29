@@ -1,0 +1,29 @@
+unit test.errorguard
+
+// Divisions that are always whole may still become formulas: these cannot finish as plain loops.
+share class Divisible {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("ok " + label)
+        } else {
+            out("FAIL " + label + " got " + actual + " expected " + expected)
+        }
+    }
+
+    share main() {
+        let a = (0 to 1000000000000).collect()
+        for i of 0 to 1000000000000 { a[i] = (i * (i + 1)) / 2 }
+        Divisible.check("triangular", "" + a[100], "5050")
+
+        let k = 3
+        for i of 0 to 1000000000000 { a[i] = (i * k * 2) / (0 - 6) }
+        Divisible.check("negative divisor", "" + a[10], "-10")
+
+        for i of 0 to 1000000000000 { let p = i * (i + 1) * (i + 2)
+          a[i] = p / 6 }
+        Divisible.check("three neighbours through a temporary", "" + a[5], "35")
+
+        for i of 0 to 1000000000000 { a[i] = ((i * (i + 1)) / 2) % k }
+        Divisible.check("variable modulus", "" + a[4], "1")
+    }
+}

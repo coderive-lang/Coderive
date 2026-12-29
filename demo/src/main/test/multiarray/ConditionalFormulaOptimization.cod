@@ -1,0 +1,68 @@
+unit test.multiarray
+
+local isUnderThreshold(value: int, threshold: int) :: ok: bool {
+    ~> (ok: value < threshold)
+}
+
+share main() {
+    out("=== Conditional formula optimization ===")
+
+    let optimized = (0 to 60).collect()
+    for i of 0 to 60 {
+        if i % 2 == 0 {
+            let base = i * 3
+            optimized[i] = base + 1
+        } else if i % 5 == 0 {
+            let shifted = i + 7
+            optimized[i] = shifted * 2
+        } else {
+            optimized[i] = i - 1
+        }
+    }
+
+    out("optimized[10]=" + optimized[10] + " expected=31")
+    out("optimized[25]=" + optimized[25] + " expected=64")
+    out("optimized[7]=" + optimized[7] + " expected=6")
+
+    let fallback = (0 to 40).collect()
+    for i of 0 to 40 {
+        if isUnderThreshold(i, 12) {
+            fallback[i] = i + 100
+        } else {
+            fallback[i] = i - 100
+        }
+    }
+
+    out("fallback[5]=" + fallback[5] + " expected=105")
+    out("fallback[20]=" + fallback[20] + " expected=-80")
+
+    let constantTrue = (0 to 12).collect()
+    for i of 0 to 12 {
+        if true {
+            constantTrue[i] = i + 9
+        } else {
+            constantTrue[i] = i - 9
+        }
+    }
+    out("constantTrue[3]=" + constantTrue[3] + " expected=12")
+
+    let constantFalse = (0 to 12).collect()
+    for i of 0 to 12 {
+        if false {
+            constantFalse[i] = i + 9
+        } else {
+            constantFalse[i] = i - 9
+        }
+    }
+    out("constantFalse[3]=" + constantFalse[3] + " expected=-6")
+
+    let fusedMapped = optimized.map(\(x) x + 3).map(\(x) x * 2)
+    let fusedFiltered = fusedMapped.filter(">=", 40).filter("<=", 150)
+    out("fusedMapped[0]=" + fusedMapped[0] + " expected=8")
+    out("fusedMapped[1]=" + fusedMapped[1] + " expected=6")
+    out("fusedFiltered[0]=" + fusedFiltered[0] + " expected=54")
+
+    let zippedFused = optimized.map(\(x) x + 1).zip(optimized.map(\(x) x + 2), \(left, right) left + right)
+    out("zippedFused[0]=" + zippedFused[0] + " expected=5")
+    out("zippedFused[1]=" + zippedFused[1] + " expected=3")
+}

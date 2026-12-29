@@ -1,0 +1,24 @@
+unit test.controlflow
+
+share class ControlFlow {
+    share main() {
+        out("control-flow:start")
+
+        let sum = 0
+        for i of 1 to 10 {
+            if i == 3 {
+                skip
+            }
+            if i == 8 {
+                break
+            }
+            sum = sum + i
+        }
+
+        out("sum=" + sum)
+
+        out("fin:before")
+        ~> ()
+        out("fin:after-should-not-print")
+    }
+}

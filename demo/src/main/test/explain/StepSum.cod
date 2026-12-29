@@ -1,0 +1,58 @@
+unit test.explain
+
+share class StepSum {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    share main() {
+        out("== sum loops: step and bare iterator ==")
+
+        // A `by` step changes which values are summed; the flat-sum shortcut used to ignore it.
+        let odd = 0
+        for i of 1 to 100 by 2 {
+            odd = odd + i
+        }
+        StepSum.check("odd numbers 1..99 by 2", "" + odd, "2500")
+
+        let step3 = 0
+        for i of 0 to 30 by 3 {
+            step3 = step3 + i
+        }
+        StepSum.check("0..30 by 3", "" + step3, "165")
+
+        // A bare iterator term (no arithmetic) used to be declined by the closed form in AST mode.
+        let plain = 0
+        for i of 1 to 100 {
+            plain = plain + i
+        }
+        StepSum.check("1..100", "" + plain, "5050")
+
+        let sq = 0
+        for i of 1 to 100 by 2 {
+            sq = sq + i * i
+        }
+        StepSum.check("squares of odd 1..99", "" + sq, "166650")
+
+        // Spec: a range whose start is above its end counts down by 1 (same in both modes).
+        let down = 0
+        let lo = 10
+        for i of lo to 1 {
+            down = down + i
+        }
+        StepSum.check("10 to 1 counts down", "" + down, "55")
+
+        // An explicit positive step keeps a descending range empty.
+        let skipped = 0
+        for i of lo to 1 by 1 {
+            skipped = skipped + 1
+        }
+        StepSum.check("10 to 1 by 1 is empty", "" + skipped, "0")
+    }
+}

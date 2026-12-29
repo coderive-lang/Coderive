@@ -1,0 +1,7 @@
+unit test.noneconcatinvalid
+
+share class NoneConcatInvalid {
+    share main() {
+        out("value: " + none)
+    }
+}

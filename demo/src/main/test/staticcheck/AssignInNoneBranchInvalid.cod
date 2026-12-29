@@ -1,0 +1,11 @@
+unit test.staticcheck
+
+share class AssignInNoneBranchInvalid {
+    share main() {
+        let x: int|none = none
+        if x is none {
+            x = 0
+        }
+        out("done")
+    }
+}

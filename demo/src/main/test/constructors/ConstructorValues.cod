@@ -1,0 +1,93 @@
+unit test.constructors
+
+share class Point {
+    let x: int = 0
+    let y: int = 0
+    let tag: text = "none-set"
+
+    share this(px: int, py: int) {
+        x = px
+        y = py
+    }
+
+    share this(px: int, py: int, label: text = "dflt") {
+        x = px
+        y = py
+        tag = label
+    }
+
+    share sum() :: int {
+        ~> (this.x + this.y)
+    }
+
+    share label() :: text {
+        ~> (this.tag)
+    }
+}
+
+share class Base {
+    let kind: text = "base"
+
+    share this(k: text) {
+        kind = k
+    }
+
+    share describe() :: text {
+        ~> ("B:" + this.kind)
+    }
+}
+
+share class Derived is Base {
+    share this(k: text) {
+        super.kind = k + "-derived"
+    }
+}
+
+share class Empty {
+    let n: int = 7
+
+    share value() :: int {
+        ~> (this.n)
+    }
+}
+
+share class ConstructorValues {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    share main() {
+        let a = Point(3, 4)
+        ConstructorValues.check("positional sum", "" + a.sum(), "7")
+
+        let b = Point(10, 20, "hello")
+        ConstructorValues.check("third arg", b.label(), "hello")
+        ConstructorValues.check("third arg sum", "" + b.sum(), "30")
+
+        let c = Point(px: 1, py: 2)
+        ConstructorValues.check("named sum", "" + c.sum(), "3")
+
+        let d = Point(py: 5, px: 6)
+        ConstructorValues.check("named reordered", "" + d.sum(), "11")
+
+        let e = Derived("x")
+        ConstructorValues.check("derived via super", e.describe(), "B:x-derived")
+
+        let f = Empty()
+        ConstructorValues.check("default constructor", "" + f.value(), "7")
+
+        let n = 5
+        let g = Point(n * 2, n + 1)
+        ConstructorValues.check("expression args", "" + g.sum(), "16")
+
+        let h = Point(1, 1)
+        let i = Point(2, 2)
+        ConstructorValues.check("independent instances", "" + (h.sum() + i.sum()), "6")
+    }
+}

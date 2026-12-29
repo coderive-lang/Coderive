@@ -1,0 +1,8 @@
+unit test.isvalueinvalid
+
+share class IsValueInvalid {
+    share main() {
+        let ch = "b"
+        if ch is "a"|"b" { out("yes") }
+    }
+}

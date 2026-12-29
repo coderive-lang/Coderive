@@ -1,0 +1,24 @@
+unit test.typealiasconstant
+
+share class TypeAliasConstant {
+    share main() {
+        fin byteType: type = u8
+        let n: byteType = 3
+        out("n=" + n)
+
+        fin wholeType: type = int
+        fin fractionType: type = float
+        fin wordType: type = text
+        fin flagType: type = bool
+
+        let a: wholeType = 42
+        let b: fractionType = 2.5
+        let c: wordType = "ok"
+        let d: flagType = true
+
+        out("a=" + a)
+        out("b=" + b)
+        out("c=" + c)
+        out("d=" + d)
+    }
+}

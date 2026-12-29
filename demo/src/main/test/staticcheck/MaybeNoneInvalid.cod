@@ -1,0 +1,15 @@
+unit test.staticcheck
+
+share class MaybeNoneInvalid {
+    local maybe(flag: bool) :: value: int|none {
+        if flag {
+            ~> (value: 1)
+        }
+        ~> (value: none)
+    }
+
+    share main() {
+        let a = maybe(true)
+        out(a + 1)
+    }
+}

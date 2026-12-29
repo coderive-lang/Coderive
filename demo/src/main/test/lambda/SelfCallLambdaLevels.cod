@@ -1,0 +1,42 @@
+unit test.lambda
+
+share class SelfCallLambdaLevels {
+    share main() {
+        let a = 2
+        let levels = 0
+        levels = \(a: int) :: result: int {
+            if a <= 0 {
+                ~> (result: 0)
+            }
+
+            let b = a
+            let mid = 0
+            mid = \(b: int) :: result: int {
+                if b <= 0 {
+                    ~> (result: 0)
+                }
+
+                let c = b
+                let inner = 0
+                inner = \(c: int) :: result: int {
+                    if c <= 0 {
+                        ~> (result: 0)
+                    }
+
+                    let selfShortcut = ^~(c - 1)
+                    let selfExplicit = ^~0(c - 1)
+                    let parent = ^~1(c - 1)
+                    let grandparent = ^~2(c - 1)
+
+                    ~> (result: c + selfShortcut + selfExplicit + parent + grandparent)
+                }
+
+                ~> (result: inner)
+            }
+
+            ~> (result: mid)
+        }
+
+        out("levels=" + levels)
+    }
+}

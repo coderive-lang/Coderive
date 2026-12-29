@@ -1,0 +1,24 @@
+unit test.errorguard
+
+// The safety check must not stop safe loops from becoming formulas: these cannot finish otherwise.
+share class StillLazy {
+    share main() {
+        let a = (0 to 1000000000000).collect()
+        let k = 3
+        for i of 0 to 1000000000000 { if i % 2 == 0 { a[i] = i * k } else { a[i] = 0 - i } }
+        let b = (0 to 1000000000000).collect()
+        for i of 1 to 1000000000000 { let x = b[i-1] + 1
+          let y = x * 2
+          b[i] = y }
+        if a[4] == 12 {
+            out("ok outer variable")
+        } else {
+            out("FAIL outer variable " + a[4])
+        }
+        if b[3] == 14 {
+            out("ok chained temporaries")
+        } else {
+            out("FAIL chained temporaries " + b[3])
+        }
+    }
+}

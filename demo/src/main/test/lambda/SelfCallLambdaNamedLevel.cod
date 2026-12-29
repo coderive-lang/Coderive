@@ -1,0 +1,16 @@
+unit test.lambda
+
+share class SelfCallLambdaNamedLevel {
+ share main() {
+  let f = 0
+  f = \(a: int) :: result: int {
+   if a <= 0 {
+    ~> (result: 0)
+   }
+   fin level = 0
+   let p = ^~level(a - 1)
+   ~> (result: a + p)
+  }
+  out(f(3))
+ }
+}

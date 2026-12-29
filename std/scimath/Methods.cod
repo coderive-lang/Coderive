@@ -1,0 +1,169 @@
+unit std.scimath
+
+use {std.math.Math}
+use {std.scimath.SciMath}
+
+// Additional scientific methods and distributions built on top of SciMath and math.
+
+share class Integration {
+    share trapezoid(values: [], dx: int|float) :: int|float {
+        if values.size < 2 { ~> (0) }
+        let sum: int|float = 0
+        for i of 0 to values.size - 2 {
+            sum = sum + (values[i] + values[i + 1]) * 0.5 * dx
+        }
+        ~> (sum)
+    }
+}
+
+share class Interpolation {
+    share linear(x0: int|float, y0: int|float, x1: int|float, y1: int|float, x: int|float) :: int|float {
+        if x1 == x0 { ~> (y0) }
+        let t = (x - x0) / (x1 - x0)
+        ~> (y0 + t * (y1 - y0))
+    }
+}
+
+share class Convolution {
+    share discrete(a: [], b: []) :: [] {
+        if a.size == 0 { ~> ([]) }
+        if b.size == 0 { ~> ([]) }
+        let outSize = a.size + b.size - 1
+        let outArr = (0 to outSize - 1).collect()
+        for i of 0 to outSize - 1 {
+            outArr[i] = 0
+        }
+        for i of 0 to a.size - 1 {
+            for j of 0 to b.size - 1 {
+                outArr[i + j] = outArr[i + j] + a[i] * b[j]
+            }
+        }
+        ~> (outArr)
+    }
+}
+
+share class Spectral {
+    share fft(values: []) :: [] { ~> (SciMath.fft(values)) }
+    share ifft(values: []) :: [] { ~> (SciMath.ifft(values)) }
+}
+
+share class Window {
+    share hann(n: int) :: [] {
+        if n <= 0 { ~> ([]) }
+        if n == 1 { ~> ([1]) }
+        let outArr = (0 to n - 1).collect()
+        for i of 0 to n - 1 {
+            outArr[i] = 0.5 - 0.5 * cos((2 * 3.141592653589793 * i) / (n - 1))
+        }
+        ~> (outArr)
+    }
+}
+
+share class ODE {
+    share rk45(ode: [], y0: int|float, t0: int|float, t1: int|float, h: int|float) :: [] {
+        ~> (SciMath.rk45(ode, y0, t0, t1, h))
+    }
+
+    share dop853(ode: [], y0: int|float, t0: int|float, t1: int|float, h: int|float) :: [] {
+        ~> (SciMath.dop853(ode, y0, t0, t1, h))
+    }
+
+    share odeint(ode: [], y0: int|float, t0: int|float, t1: int|float, h: int|float) :: [] {
+        ~> (SciMath.odeint(ode, y0, t0, t1, h))
+    }
+}
+
+share class ErrorFunction {
+    share erf(x: int|float) :: int|float {
+        let sign: int|float = 1
+        let xx: int|float = x
+        if x < 0 {
+            sign = -1
+            xx = -x
+        }
+        let a1: float = 0.254829592
+        let a2: float = -0.284496736
+        let a3: float = 1.421413741
+        let a4: float = -1.453152027
+        let a5: float = 1.061405429
+        let p: float = 0.3275911
+        let t = 1 / (1 + p * xx)
+        let y = 1 - (((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t) * exp(-xx * xx)
+        ~> (sign * y)
+    }
+}
+
+share class Bessel {
+    share j0(x: int|float) :: int|float {
+        let xx = x * x
+        ~> (1 - xx / 4 + (xx * xx) / 64)
+    }
+}
+
+share class Airy {
+    share ai(x: int|float) :: int|float {
+        ~> (exp(-2 * abs(x) / 3))
+    }
+}
+
+share class Elliptic {
+    share k(m: int|float) :: int|float {
+        if m < 0 { ~> (0) }
+        if m >= 1 { ~> (0) }
+        ~> ((3.141592653589793 / 2) * (1 + m / 4 + 9 * m * m / 64))
+    }
+}
+
+share class Bernoulli {
+    share pmf(k: int, p: int|float) :: int|float {
+        if k == 1 { ~> (p) }
+        if k == 0 { ~> (1 - p) }
+        ~> (0)
+    }
+}
+
+share class Binomial {
+    share pmf(k: int, n: int, p: int|float) :: int|float {
+        if k < 0 { ~> (0) }
+        if k > n { ~> (0) }
+        let c = binomial(n, k)
+        ~> (c * pow(p, k) * pow(1 - p, n - k))
+    }
+}
+
+share class Geometric {
+    share pmf(k: int, p: int|float) :: int|float {
+        if k < 1 { ~> (0) }
+        ~> (pow(1 - p, k - 1) * p)
+    }
+}
+
+share class LogNormal {
+    share pdf(x: int|float, mu: int|float, sigma: int|float) :: int|float {
+        if x <= 0 { ~> (0) }
+        if sigma <= 0 { ~> (0) }
+        let z = (log(x) - mu) / sigma
+        let den = x * sigma * sqrt(2 * 3.141592653589793)
+        ~> (exp(-0.5 * z * z) / den)
+    }
+}
+
+share class Weibull {
+    share pdf(x: int|float, k: int|float, lambda: int|float) :: int|float {
+        if x < 0 { ~> (0) }
+        if k <= 0 { ~> (0) }
+        if lambda <= 0 { ~> (0) }
+        let xx = x / lambda
+        if xx <= 0 { ~> (0) }
+        ~> ((k / lambda) * exp((k - 1) * log(xx)) * exp(-exp(k * log(xx))))
+    }
+}
+
+share class Pareto {
+    share pdf(x: int|float, xm: int|float, alpha: int|float) :: int|float {
+        if x < xm { ~> (0) }
+        if xm <= 0 { ~> (0) }
+        if alpha <= 0 { ~> (0) }
+        ~> (alpha * exp(alpha * log(xm)) / exp((alpha + 1) * log(x)))
+    }
+}

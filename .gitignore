@@ -1,17 +1,4 @@
-# Gradle
-.gradle/
-build/
-**/build/
+coderive.properties
 
-# Compiled output
-*.class
-*.jar
-!docs/assets/Coderive.jar
-!gradle/wrapper/gradle-wrapper.jar
-!source_.jar
-
-# Generated runtime artifacts
-src/main/cod/src/bin/
-src/main/cod/src/idx/
-src/main/cod/demo/src/bin/
-src/main/cod/demo/src/idx/
+out/
+*.codc

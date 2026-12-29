@@ -1,0 +1,46 @@
+unit test.broadcast
+
+share class ArrayArithmeticValues {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    share main() {
+        out("== array arithmetic ==")
+
+        let a = (1 to 5).collect()
+        let sq = a * a
+        ArrayArithmeticValues.check("range * range first", "" + sq[0], "1")
+        ArrayArithmeticValues.check("range * range last", "" + sq[4], "25")
+
+        let plus = [1, 2, 3] + [10, 20, 30]
+        ArrayArithmeticValues.check("list + list", "" + plus[2], "33")
+
+        let minus = 100 - [1, 2, 3]
+        ArrayArithmeticValues.check("scalar - list", "" + minus[0] + "," + minus[2], "99,97")
+
+        let scaled = [10, 20, 30] / 10
+        ArrayArithmeticValues.check("list / scalar", "" + scaled[0] + "," + scaled[2], "1,3")
+
+        let stretched = [1, 2] + [10]
+        ArrayArithmeticValues.check("size 1 stretches", "" + stretched[0] + "," + stretched[1], "11,12")
+
+        let matrix = [[1, 2, 3], [4, 5, 6]]
+        let vector = [10, 20, 30]
+        let rows = matrix + vector
+        ArrayArithmeticValues.check("matrix + vector row 0", "" + rows[0,0] + "," + rows[0,2], "11,33")
+        ArrayArithmeticValues.check("matrix + vector row 1", "" + rows[1,0] + "," + rows[1,2], "14,36")
+
+        let both = matrix * matrix
+        ArrayArithmeticValues.check("matrix * matrix", "" + both[1,2], "36")
+
+        let joined = ["a", "b"] + ["c", "d"]
+        ArrayArithmeticValues.check("text elements join", joined[0] + "," + joined[1], "ac,bd")
+    }
+}

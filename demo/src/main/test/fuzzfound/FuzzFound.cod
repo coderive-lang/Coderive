@@ -1,0 +1,97 @@
+unit test.fuzzfound
+
+share class FuzzFound {
+
+share check(label: text, got: int|float, expected: int|float) {
+    if got == expected {
+        out("ok " + label)
+    } else {
+        out("FAIL " + label + " got " + got + " expected " + expected)
+    }
+}
+
+share case_nestedif() {
+    let s = 0
+    if 1 > 100 {
+        if 2 > 1 { s = s + 10 }
+        s = s + 1
+    }
+    check("nestedif", s, 0)
+}
+
+share case_chain() {
+    let n = 7
+    let s = 0
+    if 1 < n < 5 { s = 1 }
+    check("chain", s, 0)
+}
+
+share case_elsesum() {
+    let c = (0 to 8).collect()
+    let s = 0
+    for i of 1 to 8 {
+        if i != 5 { c[i] = i } else { s = s + i }
+    }
+    check("elsesum", s, 5)
+}
+
+share case_offset() {
+    let a = (0 to 8).collect()
+    for i of 1 to 8 { a[i] = a[i-1] }
+    for i of 5 to 6 { a[i] = a[i-2] + 10 }
+    check("offset", a[5], 10)
+}
+
+share case_override() {
+    let a = (0 to 8).collect()
+    for i of 7 to 3 by -2 { a[i] = 50 }
+    for i of 5 to 5 { a[i] = 4 }
+    check("override", a[5], 4)
+}
+
+share case_falsecond() {
+    let a = (0 to 8).collect()
+    let k = 0
+    for i of 2 to 5 { if k > 5 { a[i] = 99 } }
+    check("falsecond", a[3], 3)
+}
+
+share case_temponly() {
+    let c = (0 to 7).collect()
+    let k = 4
+    for i of 1 to 6 {
+        if k == 5 { c[i] = 9 } else { let v = c[i-1] % 7 }
+    }
+    check("temponly", c[1], 1)
+}
+
+share case_twowrites() {
+    let a = (0 to 9).collect()
+    for i of 3 to 8 {
+        if i > 0 {
+            a[i] = i
+            a[i] = a[i-1] % 5
+        }
+    }
+    check("twowrites", a[4], 2)
+}
+
+share case_onepoint() {
+    let t = 0
+    for i of 5 to 5 by -1 { t = t + i }
+    check("onepoint", t, 5)
+}
+
+share main() {
+    case_nestedif()
+    case_chain()
+    case_elsesum()
+    case_offset()
+    case_override()
+    case_falsecond()
+    case_temponly()
+    case_twowrites()
+    case_onepoint()
+}
+
+}

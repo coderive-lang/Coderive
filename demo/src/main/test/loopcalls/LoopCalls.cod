@@ -1,0 +1,31 @@
+unit test.loopcalls
+
+class LoopCalls {
+    share noisy(x: int) :: r: int {
+        out("called " + x)
+        ~> (r: x * 2)
+    }
+    share main() {
+        let a = (0 to 9).collect()
+        for i of 0 to 2 {
+            a[i] = LoopCalls.noisy(i)
+        }
+        out("after assign")
+
+        for i of 3 to 4 {
+            if i > 0 { a[i] = LoopCalls.noisy(i) + 1 }
+        }
+        out("after branch")
+
+        let big = (0 to 1M).collect()
+        for i of 0 to 2 {
+            let t = LoopCalls.noisy(i)
+            big[i] = t
+        }
+        out("after local")
+        out("a[2] = " + a[2] + " expected=4")
+        out("a[4] = " + a[4] + " expected=9")
+    }
+}
+
+LoopCalls.main()

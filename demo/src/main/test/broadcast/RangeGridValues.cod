@@ -1,0 +1,34 @@
+unit test.broadcast
+
+share class RangeGridValues {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    share main() {
+        out("== range grids ==")
+
+        let grid = [1 to 3, 4 to 6]
+        RangeGridValues.check("grid read", "" + grid[0,0] + "," + grid[1,2], "1,6")
+        grid[0,1] = 777
+        RangeGridValues.check("grid write", "" + grid[0,1], "777")
+        RangeGridValues.check("grid write is lazy", "" + grid[0,0] + "," + grid[0,2], "1,3")
+        RangeGridValues.check("other row untouched", "" + grid[1,1], "5")
+
+        let nd = [1 to 2, 1 to 3]
+        RangeGridValues.check("two ranges: row 0", "" + nd[0,0] + "," + nd[0,1], "1,2")
+        RangeGridValues.check("two ranges: row 1", "" + nd[1,2], "3")
+        nd[1,0] = 50
+        RangeGridValues.check("two ranges write", "" + nd[1,0] + "," + nd[1,1], "50,2")
+
+        let f = \() :: result: int { ~> (result: 10) }
+        let v = f()
+        RangeGridValues.check("lambda value call", "" + v, "10")
+    }
+}

@@ -1,0 +1,46 @@
+unit test.loopcalls
+
+use {
+    std.math.Math
+}
+
+class PureCalls {
+    fin base: int = 100
+
+    share twice(x: int) :: r: int {
+        ~> (r: x * 2)
+    }
+    share nested(x: int) :: r: int {
+        let y = PureCalls.twice(x)
+        ~> (r: y + base)
+    }
+    share prints(x: int) :: r: int {
+        out("ran " + x)
+        ~> (r: x)
+    }
+    share hidden(x: int) :: r: int {
+        ~> (r: PureCalls.prints(x))
+    }
+    share main() {
+        let a = (0 to 1Qi).collect()
+        for i of 0 to 1Qi {
+            a[i] = PureCalls.nested(i)
+        }
+        out("a[21] = " + a[21] + " expected=142")
+
+        let b = (0 to 1Qi).collect()
+        for i of 0 to 1Qi {
+            b[i] = Math.abs(i - 10)
+        }
+        out("b[3] = " + b[3] + " expected=7")
+
+        let c = (0 to 9).collect()
+        for i of 0 to 1 {
+            c[i] = PureCalls.hidden(i)
+        }
+        out("after hidden")
+
+    }
+}
+
+PureCalls.main()

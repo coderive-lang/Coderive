@@ -1,0 +1,197 @@
+unit test.polyreduction
+
+// Loop-to-formula reduction of scalar sums: `s = s + P(i)` where P is any polynomial in the loop
+// variable. The reduced loops below would take far too long if they iterated (see the 1e12 case);
+// every expected value is computed independently.
+
+share class PolyReduction {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    // A typed accumulator inside a method with a parameter bound.
+    share sumSquares(limit: int) :: value: int {
+        let total: int = 0
+        for i of 1 to limit {
+            total = total + (i * i)
+        }
+        ~> (value: total)
+    }
+
+    share main() {
+        let n = 1000
+
+        let sq = 0
+        for i of 1 to n { sq = sq + i * i }
+        PolyReduction.check("sum i*i", "" + sq, "333833500")
+
+        let lin = 0
+        for i of 1 to n { lin = lin + (2 * i + 1) }
+        PolyReduction.check("sum 2i+1 over 1 to n", "" + lin, "1002000")
+
+        let cube = 0
+        for i of 1 to n { cube = cube + i * i * i }
+        PolyReduction.check("sum i^3", "" + cube, "250500250000")
+
+        let neg = 0
+        for i of 1 to n { neg = neg - i }
+        PolyReduction.check("sum -i (subtraction)", "" + neg, "-500500")
+
+        let prod = 0
+        for i of 1 to n { prod = prod + (i + 1) * (i + 2) }
+        PolyReduction.check("sum (i+1)(i+2)", "" + prod, "335337000")
+
+        let pow5 = 0
+        for i of 1 to 500 { pow5 = pow5 + i * i * i * i * i }
+        PolyReduction.check("degree 5", "" + pow5, "2619817708312500")
+
+        let mixed = 0
+        for i of 1 to n { mixed = mixed + 3 * i * i - 4 * i + 7 }
+        PolyReduction.check("chained + and - terms", "" + mixed, "999505500")
+
+        let start = 100
+        for i of 5 to n { start = start + i * i }
+        PolyReduction.check("nonzero start and initial value", "" + start, "333833570")
+
+        let negstart = 0
+        for i of -50 to 50 { negstart = negstart + i * i + i }
+        PolyReduction.check("negative start", "" + negstart, "85850")
+
+        let stepped = 0
+        for i of 1 to n by 3 { stepped = stepped + i * i }
+        PolyReduction.check("explicit step", "" + stepped, "111611611")
+
+        let k = 7
+        let inv = 0
+        for i of 1 to n { inv = inv + k * i + k }
+        PolyReduction.check("loop-invariant variable in the term", "" + inv, "3510500")
+
+        let sub = 1000000
+        for i of 1 to n { sub = sub - i * i - 3 }
+        PolyReduction.check("s = s - a - b", "" + sub, "-332836500")
+
+        let one = 0
+        for i of 7 to 7 { one = one + i }
+        PolyReduction.check("single iteration", "" + one, "7")
+
+        let two = 0
+        for i of 7 to 8 { two = two + i * i }
+        PolyReduction.check("fewer iterations than samples", "" + two, "113")
+
+        PolyReduction.check("typed accumulator in a method", "" + PolyReduction.sumSquares(1000), "333833500")
+
+        // These would run for years if they iterated.
+        let huge = 0
+        for i of 1 to 1000000000000 { huge = huge + i * i }
+        PolyReduction.check("1e12 iterations", "" + huge, "333333333333833333333333500000000000")
+
+        let over = 0
+        for i of 1 to 100000 { over = over + i * i * i * 1000000000000 }
+        PolyReduction.check("result beyond 64 bits", "" + over, "25000500002500000000000000000000")
+
+        // Nested loops with loop-invariant inner bounds reduce too (1e12 body runs in total here).
+        let bigNest = 0
+        for i of 1 to 1000000 {
+            for j of 1 to 1000000 {
+                bigNest = bigNest + i * j
+            }
+        }
+        PolyReduction.check("1e6 x 1e6 nested sum", "" + bigNest, "250000500000250000000000")
+
+        let tri3 = 0
+        for i of 1 to 30 {
+            for j of 1 to 40 {
+                for k of 1 to 50 {
+                    tri3 = tri3 + i * j * k + 1
+                }
+            }
+        }
+        PolyReduction.check("three-level nest", "" + tri3, "486217500")
+
+        let m = 7
+        let invNest = 0
+        for i of 1 to 100 {
+            for j of 1 to m {
+                invNest = invNest + i * i + j
+            }
+        }
+        PolyReduction.check("nest with an invariant inner bound", "" + invNest, "2371250")
+
+        let outerOnly = 0
+        for i of 1 to 200 {
+            for j of 1 to 50 {
+                outerOnly = outerOnly + i
+            }
+        }
+        PolyReduction.check("inner iterator unused", "" + outerOnly, "1005000")
+
+        let subNest = 1000
+        for i of 1 to 20 {
+            for j of 1 to 30 {
+                subNest = subNest - i * j
+            }
+        }
+        PolyReduction.check("nested subtraction", "" + subNest, "-96650")
+
+        let triangle = 0
+        for i of 1 to 100 {
+            for j of 1 to i {
+                triangle = triangle + j
+            }
+        }
+        PolyReduction.check("triangular nest (not reduced, still exact)", "" + triangle, "171700")
+
+        // Fallbacks: the reduction must not apply, and results must be exactly what the loop gives.
+        let txt = ""
+        for i of 1 to 3 { txt = txt + i }
+        PolyReduction.check("text accumulator", "" + txt, "123")
+
+        let half = 0.5
+        for i of 1 to 10 { half = half + i * 0.5 }
+        PolyReduction.check("fractional accumulator", "" + half, "28")
+
+        let total = 0
+        let calls = 0
+        for i of 1 to 10 {
+            total = total + i
+            calls = calls + 1
+        }
+        PolyReduction.check("two-statement body still runs", "" + total + "," + calls, "55,10")
+
+        // Loops the sum reduction must leave alone: they have to keep producing the loop's own answer.
+        let nest = 0
+        for i of 1 to 100 {
+            for j of 1 to 100 {
+                nest = nest + i * j
+            }
+        }
+        PolyReduction.check("nested sum", "" + nest, "25502500")
+
+        let cnt = 0
+        for i of 1 to 50 {
+            for j of 1 to 40 {
+                cnt = cnt + 1
+            }
+        }
+        PolyReduction.check("nested counter", "" + cnt, "2000")
+
+        let a = 1
+        let b = 1
+        for i of 1 to 20 {
+            let nx = a + b
+            a = b
+            b = nx
+        }
+        PolyReduction.check("fibonacci loop", "" + a + "," + b, "10946,17711")
+
+        let g = 1
+        for i of 1 to 10 { g = g * 2 }
+        PolyReduction.check("geometric product", "" + g, "1024")
+    }
+}

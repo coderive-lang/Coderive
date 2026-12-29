@@ -1,0 +1,59 @@
+unit test.math
+
+use {std.math.Math}
+
+share class MathStandardLibraryComprehensive {
+    share main() {
+        out("== math standard library comprehensive ==")
+
+        out(Math.fibonacci(0))
+        out(Math.fibonacci(1))
+        out(Math.fibonacci(10))
+
+        out(Math.abs(-12))
+        out(Math.sign(-3))
+        out(Math.sign(0))
+        out(Math.sign(9))
+        out(Math.min(2, 7))
+        out(Math.max(2, 7))
+        out(Math.lerp(10, 20, 0.25))
+        out(Math.floor(3.9))
+        out(Math.floor(-3.1))
+        out(Math.ceil(3.1))
+        out(Math.ceil(-3.9))
+        out(Math.round(3.6))
+        out(Math.round(-3.6))
+        out(Math.trunc(3.9))
+        out(Math.trunc(-3.9))
+        out(Math.frac(3.25))
+        out(Math.square(6))
+        out(Math.cube(3))
+        out(Math.pow(2, 10))
+        out(Math.pow(2, -2))
+        out(Math.sqrt(81))
+        out(Math.cbrt(27))
+        out(Math.hypot(3, 4))
+        out(Math.exp(1))
+        out(Math.expm1(1))
+        out(Math.log(Math.exp(1)))
+        out(Math.log10(1000))
+        out(Math.log2(8))
+        out(Math.log1p(1))
+
+        out(Math.toRadians(180))
+        out(Math.toDegrees(3.141592653589793))
+
+        out(Math.gcd(54, 24))
+        out(Math.lcd(12, 18))
+        out(Math.lcm(12, 18))
+        out(Math.isPrime(29))
+        out(Math.nextPrime(29))
+        out(Math.prevPrime(29))
+        out(Math.factorial(6))
+        out(Math.binomial(5, 2))
+        out(Math.permutations(5, 2))
+        out(Math.combinations(5, 2))
+
+        out("== done ==")
+    }
+}

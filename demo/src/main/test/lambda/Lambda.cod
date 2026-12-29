@@ -1,0 +1,23 @@
+unit test.lambda
+
+share class LambdaDemo {
+    local compute() :: sum: int, diff: int {
+        let a = 9
+        let b = 4
+        let pair = \() :: sum: int, diff: int ~> (sum: a + b, diff: a - b)
+        let x, y = pair()
+        let z = [1, 2, 3].map($item + 1)
+        let w = [1, 2, 3, 4].reduce(\(acc, value) acc + value, 0)
+        out(z[0])
+        out(z[1])
+        out(z[2])
+        out(w)
+        ~> (sum: x, diff: y)
+    }
+    
+    share main() {
+        let sum, diff = compute()
+        out(sum)
+        out(diff)
+    }
+}

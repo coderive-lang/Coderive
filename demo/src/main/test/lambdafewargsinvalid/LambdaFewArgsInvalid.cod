@@ -1,0 +1,8 @@
+unit test.lambdafewargsinvalid
+
+share class LambdaFewArgsInvalid {
+    share main() {
+        let f = \(a: int, b: int) a + b
+        out(f(1))
+    }
+}

@@ -1,0 +1,30 @@
+unit test.oopconstructor
+
+policy Named {
+    name() :: text
+}
+
+share class Person with Named {
+    let age: int = 0
+    let label: text = "unset"
+    
+    share this(labelText: text, ageValue: int) {
+        label = labelText
+        age = ageValue
+    }
+    
+    policy name() :: text {
+        ~> (label)
+    }
+    
+    share getAge() :: int {
+        ~> (this.age)
+    }
+}
+
+share class OOPCtorMain {
+    share main() {
+        let person = Person("alex", 20)
+        out("ctor-ok")
+    }
+}

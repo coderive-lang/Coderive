@@ -1,0 +1,15 @@
+unit test.selfcall
+
+share class SelfCallLevelConstantInMethodInvalid {
+    local bad(n: int) :: result: int {
+        fin level = 0
+        if n < 2 {
+            ~> (result: 1)
+        }
+        ~> (result: n * ^~level(n - 1))
+    }
+
+    share main() {
+        out(bad(4))
+    }
+}

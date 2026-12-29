@@ -1,0 +1,77 @@
+unit test.breaktarget
+
+share class BreakTarget {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    share main() {
+        out("== break name leaves the loop whose variable is name ==")
+
+        let c = 0
+        for i of 1 to 3 {
+            for j of 1 to 3 {
+                if i * j == 4 { break i }
+                c = c + 1
+            }
+        }
+        BreakTarget.check("break the outer loop", "" + c, "4")
+
+        let t = ""
+        for a of 1 to 2 {
+            for b of 1 to 3 {
+                for d of 1 to 3 {
+                    if d == 2 { break b }
+                    t = t + a + b + d + " "
+                }
+            }
+        }
+        BreakTarget.check("break the middle of three loops", t, "111 211 ")
+
+        let n = 0
+        for i of 1 to 5 {
+            for j of 1 to 5 {
+                if j > i {
+                    n = n + 100
+                } else {
+                    if i == 3 { break i }
+                    n = n + 1
+                }
+            }
+        }
+        BreakTarget.check("break the outer loop from an else branch", "" + n, "703")
+
+        let m = 0
+        for x of [1, 2, 3] {
+            for y of [10, 20, 30] {
+                if y == 20 { break x }
+                m = m + x * y
+            }
+        }
+        BreakTarget.check("break the outer loop over lists", "" + m, "10")
+
+        let q = 0
+        for i of 1 to 3 {
+            for j of 1 to 3 {
+                if j == 2 { break }
+                q = q + 1
+            }
+        }
+        BreakTarget.check("bare break still leaves only the innermost loop", "" + q, "3")
+
+        let r = 0
+        for i of 1 to 3 {
+            for j of 1 to 3 {
+                if j == 2 { break j }
+                r = r + 1
+            }
+        }
+        BreakTarget.check("break naming the innermost loop", "" + r, "3")
+    }
+}

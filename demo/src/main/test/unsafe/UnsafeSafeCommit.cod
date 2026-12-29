@@ -1,0 +1,22 @@
+unit test.unsafe
+
+share unsafe class UnsafeBox {
+    let value: i8 = 0
+
+    share this(v: int) {
+        value = v
+    }
+
+    share unsafe unbox(v: int) :: i8 {
+        let wrapped: i8 = v
+        ~> (wrapped)
+    }
+}
+
+share class UnsafeMain {
+    share main() {
+        let box: UnsafeBox = safe(UnsafeBox(260))
+        let n: int = safe(box.unbox(260))
+        out(n)
+    }
+}

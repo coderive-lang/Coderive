@@ -1,0 +1,46 @@
+unit test.flatsumarray
+
+share class FlatSumArray {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    share main() {
+        out("== sums over an array use the elements, not their indices ==")
+
+        let a = 0
+        for v of (3 to 5).collect() { a = a + v }
+        FlatSumArray.check("sum of 3..5 over collect()", "" + a, "12")
+
+        let b = 0
+        for v of (1 to 10).collect() { b = b + v }
+        FlatSumArray.check("sum of 1..10 over collect()", "" + b, "55")
+
+        let c = 0
+        for v of (3 to 5).collect() { c = c + v * 2 }
+        FlatSumArray.check("sum of 2v over collect()", "" + c, "24")
+
+        let d = 0
+        for v of (3 to 5).collect() { d = d + 1 }
+        FlatSumArray.check("count over collect()", "" + d, "3")
+
+        let e = 0
+        for v of (3 to 5).collect() { e = e + 7 }
+        FlatSumArray.check("constant addend over collect()", "" + e, "21")
+
+        let list = [10, 20, 30]
+        let f = 0
+        for v of list { f = f + v }
+        FlatSumArray.check("sum over a list", "" + f, "60")
+
+        let g = 0
+        for v of 3 to 5 { g = g + v }
+        FlatSumArray.check("sum over a range", "" + g, "12")
+    }
+}

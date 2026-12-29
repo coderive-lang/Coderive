@@ -1,0 +1,9 @@
+unit test.import
+
+use {lib.sample.Imported}
+
+share class Hello {
+    share main() {
+        Imported.hello()
+    }
+}

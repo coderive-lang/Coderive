@@ -1,0 +1,10 @@
+unit test.blockscopeinvalid
+
+share class BlockScopeInvalid {
+    share main() {
+        if true {
+            let y = 1
+        }
+        out(y)
+    }
+}

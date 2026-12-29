@@ -1,0 +1,6 @@
+unit test.staticcheck
+
+share class ParamMaybeNoneInvalid {
+    local f(x: int|none) :: r: int { ~> (r: x * 2) }
+    share main() { out(f(2)) }
+}

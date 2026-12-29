@@ -1,0 +1,13 @@
+unit test.rangewrite
+
+share class RangeWrite {
+    share main() {
+        let r = (0 to 100K).collect()
+        r[3] = 99
+        out(r[3])
+        out(r[4])
+        out(r[99999])
+        r = (0 to 100K).collect()
+        out(r[3])
+    }
+}

@@ -1,0 +1,30 @@
+unit test.math
+
+use {std.math.Math}
+
+share class ExpAccuracy {
+    share checkRel(label: text, actual: int|float, expected: int|float) {
+        let diff = Math.abs(actual - expected)
+        if diff < 0.000000001 * Math.abs(expected) {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    share main() {
+        out("== exp accuracy ==")
+        ExpAccuracy.checkRel("exp(0)", Math.exp(0), 1)
+        ExpAccuracy.checkRel("exp(1)", Math.exp(1), 2.718281828459045)
+        ExpAccuracy.checkRel("exp(-1)", Math.exp(-1), 0.36787944117144233)
+        ExpAccuracy.checkRel("exp(5)", Math.exp(5), 148.4131591025766)
+        ExpAccuracy.checkRel("exp(-3)", Math.exp(-3), 0.049787068367863944)
+        ExpAccuracy.checkRel("exp(10)", Math.exp(10), 22026.465794806718)
+        ExpAccuracy.checkRel("exp(-10)", Math.exp(-10), 0.000045399929762484854)
+        ExpAccuracy.checkRel("log(exp(5))", Math.log(Math.exp(5)), 5)
+        ExpAccuracy.checkRel("expm1(1e-10)", Math.expm1(0.0000000001), 0.0000000001000000000050000000000166)
+        ExpAccuracy.checkRel("expm1(1e-21)", Math.expm1(0.000000000000000000001), 0.000000000000000000001000000000000000000005)
+    }
+}

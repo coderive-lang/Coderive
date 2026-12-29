@@ -1,0 +1,10 @@
+unit test.lambdainvoke
+
+share class LambdaInvoke {
+    share main() {
+        let a = \() :: r: int { ~> (r: 10) }()
+        out("a=" + a + " expected=10")
+        let b = \(x: int) :: r: int { ~> (r: x * 2) }(21)
+        out("b=" + b + " expected=42")
+    }
+}

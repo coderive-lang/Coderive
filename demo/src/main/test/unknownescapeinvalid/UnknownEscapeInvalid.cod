@@ -1,0 +1,7 @@
+unit test.unknownescapeinvalid
+
+share class UnknownEscapeInvalid {
+    share main() {
+        out("bad escape \q here")
+    }
+}

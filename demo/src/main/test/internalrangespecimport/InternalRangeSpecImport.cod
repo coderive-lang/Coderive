@@ -1,0 +1,9 @@
+unit test.internalrangespecimport
+
+use {internal.range.RangeSpec}
+
+share class InternalRangeSpecImport {
+    share main() {
+        out("internal.range.RangeSpec import ok")
+    }
+}

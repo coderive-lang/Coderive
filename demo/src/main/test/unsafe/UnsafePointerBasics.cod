@@ -1,0 +1,24 @@
+unit test.unsafe
+
+let x: int = 42
+
+share unsafe class LowLevel {
+    let ptr: *u8
+    let buffer: u8[1024]
+
+    method() :: int {
+        buffer[0] = 42
+        ptr = &buffer[0]
+        let value = *ptr
+        ptr = ptr + 16
+        ~> (value)
+    }
+}
+
+share class UnsafePointerMain {
+    share main() {
+        let low: LowLevel = safe(LowLevel())
+        out(low.method())
+        out(x)
+    }
+}

@@ -1,0 +1,8 @@
+unit test.unknownlaterinvalid
+
+share class UnknownLaterInvalid {
+    share main() {
+        out("must not print")
+        out(zzz)
+    }
+}

@@ -1,0 +1,9 @@
+unit test.staticcheck
+
+share class MismatchAssignInvalid {
+    share main() {
+        let n: int = 1
+        n = "one"
+        out(n)
+    }
+}

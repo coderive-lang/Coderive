@@ -1,0 +1,376 @@
+unit test.lazyloop
+
+class LazyLoop {
+    share main() {
+        // Test now() first - simplified
+        out("Testing now() function:")
+        fin t1 = now()
+        fin t2 = now()
+        out("Timer resolution: " + (t2 - t1) + " ms")
+        out()
+        
+        // arr is a lazy array (NO allocation!)
+        let arr : text[] = (0 to 1Qi).collect()
+        
+        // Test the condition directly
+        out(|"
+            Testing condition evaluation:
+            2 % 2 = {2 % 2}
+            2 % 2 == 0 = {2 % 2 == 0}
+            3 % 2 = {3 % 2}
+            3 % 2 == 0 = {3 % 2 == 0}
+            "|)
+        
+        // Also test with larger numbers
+        out("24000 % 2 = " + (24K % 2))
+        out("24000 % 2 == 0 = " + (24K % 2 == 0))
+        
+        // TEST: Sequential Loop
+        out()
+        out("=== Testing Sequential Loop that has side effects ===")
+
+        // resultArr is a lazy array (NO allocation!)
+        fin resultArr = (0 to 100K).collect()
+
+        let start = now()
+        for i of 0 to 10 {
+            fin val = i * 2
+            out(val)
+            resultArr[i] = val
+        }
+        let output_time = now() - start
+
+        out("Sequential loop time for 10: " + output_time + " ms")
+        out()
+
+        start = now()
+        for i of 0 to 50 {
+            fin val = i * 2
+            out(val)
+            resultArr[i] = val
+        }
+        output_time = now() - start
+
+        out("Sequential loop time for 50: " + output_time + " ms")
+        out()
+
+        start = now()
+        for i of 0 to 200 {
+            fin val = i * 2
+            out(val)
+            resultArr[i] = val
+        }
+        output_time = now() - start
+
+        out("Sequential loop time for 200: " + output_time + " ms")
+        out()
+
+        out((1 to 10).collect().size)
+        out(resultArr.size)
+
+        out("Verifying array values:")
+        out("resultArr[5] = " + resultArr[5] + " (should be 10)")
+        out("resultArr[10] = " + resultArr[10] + " (should be 20)")
+        out("resultArr[100] = " + resultArr[100] + " (should be 200)")
+        
+        // Time the loop optimization
+        start = now()
+        for i of 0 to 1Qi {
+            if i % 2 == 0 {
+                arr[i] = "even"
+            } else if i % 2 == 1 {
+                arr[i] = "odd"
+            }
+        }
+        fin loop_time = now() - start
+        out()
+        out("Conditional formula creation time: " + loop_time + " ms")
+        out()
+        out("Results:")
+        out("arr[2] = " + arr[2])
+        out("arr[3] = " + arr[3])
+        out("arr[24000] = " + arr[24K])
+        out("arr[24001] = " + arr[24001])
+        
+        // Test the 2-statement pattern optimization with timing
+        out()
+        out("=== Testing 2-statement pattern optimization ===")
+        
+        // arr2 is a lazy array (NO allocation!)
+        fin arr2 = (0 to 1Qi).collect()
+        
+        start = now()
+        for i of arr2 {
+            fin squared = i * i
+            arr2[i] = squared + 5
+        }
+        fin pattern_time = now() - start
+        out("Pattern optimization time: " + pattern_time + " ms")
+        
+        out("arr2[3] = " + arr2[3] + " (should be 3*3 + 5 = 14)")
+        out("arr2[5] = " + arr2[5] + " (should be 5*5 + 5 = 30)")
+        out("arr2[10] = " + arr2[10] + " (should be 10*10 + 5 = 105)")
+        
+        // arrA and arrB are lazy arrays (NO allocation!)
+        fin arrA = (0 to 1000).collect()
+        fin arrB = (0 to 1000).collect()
+
+        for i of arrA {
+            if i < 500 {
+                arrA[i] = i * 2
+                arrB[i] = i * 3
+            } else {
+                arrA[i] = i
+                arrB[i] = i * 2
+            }
+        }
+
+        fin a = arrA[100] == 200
+        fin b = arrB[100] == 300
+        fin c = arrA[600] == 600
+        fin d = arrB[600] == 1200
+
+        out("arrA[100] == 200 is {a}")  // Should be true
+        out("arrB[100] == 300 is {b}")  // Should be true
+        out("arrA[600] == 600 is {c}")  // Should be true
+        out("arrB[600] == 1200 is {d}") // Should be true
+        
+        // Test with different variable names
+        fin arr3 = (0 to 1Qi).collect()
+        
+        start = now()
+        for i of arr3 {
+            fin temp = i * 2
+            arr3[i] = temp - 7
+        }
+        out()
+        fin var_time = now() - start
+        out("Variable substitution time: " + var_time + " ms")
+        
+        out("arr3[4] = " + arr3[4] + " (should be 4*2 - 7 = 1)")
+        out("arr3[8] = " + arr3[8] + " (should be 8*2 - 7 = 9)")
+        
+        // Test that it still works with conditional
+        out()
+        out("=== Testing conditional + 2-statement ===")
+        
+        fin arr4 = (0 to 1M).collect()
+        
+        start = now()
+        for i of arr4 {
+            if i > 50 {
+                fin doubled = i * 2
+                arr4[i] = doubled + 1
+            } else {
+                arr4[i] = i
+            }
+        }
+        fin mixed_time = now() - start
+        out("Mixed optimization time: " + mixed_time + " ms")
+        
+        out("arr4[30] = " + arr4[30] + " (should be 30)")
+        out("arr4[60] = " + arr4[60] + " (should be 60*2 + 1 = 121)")
+
+        // ============ RANGE INDEXING TESTS ============
+        out()
+        out("=== Testing Range Indexing ===")
+        
+        // testArr is a lazy array (NO allocation!)
+        fin testArr = (1 to 100).collect()
+        out()
+        out("1. Basic range indexing:")
+        // Get a range slice
+        fin slice1 = testArr[10 to 20]
+        out("testArr[10 to 20]:")
+        out("  First element: " + slice1[0])
+        out("  Element at index 5: " + slice1[5])
+        out("  Last accessible index: " + slice1[10])
+        
+        // Test with step
+        out()
+        out("2. Range indexing with step:")
+        fin slice2 = testArr[10 to 30 by 2]
+        out("testArr[10 to 30 by 2]:")
+        out("  First 3 elements: " + slice2[0] + ", " + slice2[1] + ", " + slice2[2])
+        
+        // Test with negative step (reverse)
+        out()
+        out("3. Reverse range indexing:")
+        fin slice3 = testArr[30 to 10]
+        out("testArr[30 to 10]:")
+        out("  First element: " + slice3[0] + " (should be 31)")
+        out("  Second element: " + slice3[1] + " (should be 30)")
+        out("  Last element: " + slice3[20] + " (should be 11)")
+        
+        // Test multiple ranges
+        out()
+        out("4. Multiple range indexing:")
+        fin slice4 = testArr[1 to 5, 10 to 15, 20 to 25]
+        out("testArr[1 to 5, 10 to 15, 20 to 25]:")
+        out("  First element: " + slice4[0] + " (should be 2)")
+        out("  Element at index 6: " + slice4[6] + " (should be 12)")
+        out("  Element at index 15: " + slice4[15] + " (should be 25)")
+        
+        // Test range indexing assignment
+        out()
+        out("5. Range indexing assignment:")
+        fin assignArr = (0 to 50).collect()
+        assignArr[10 to 20] = 999
+        out("After assignArr[10 to 20] = 999:")
+        out("  assignArr[10] = " + assignArr[10] + " (should be 999)")
+        out("  assignArr[15] = " + assignArr[15] + " (should be 999)")
+        out("  assignArr[25] = " + assignArr[25] + " (should be 25)")
+        
+        // Test step assignment
+        out()
+        out("6. Step range assignment:")
+        assignArr[0 to 30 by 3] = 777
+        out("After assignArr[0 to 30 by 3] = 777:")
+        out("  assignArr[0] = " + assignArr[0] + " (should be 777)")
+        out("  assignArr[3] = " + assignArr[3] + " (should be 777)")
+        out("  assignArr[6] = " + assignArr[6] + " (should be 777)")
+        out("  assignArr[1] = " + assignArr[1] + " (should be 1)")
+        out("  assignArr[2] = " + assignArr[2] + " (should be 2)")
+        
+        // Test multiple range assignment
+        out()
+        out("7. Multiple range assignment:")
+        assignArr[40 to 45, 48 to 50] = 333
+        out("After assignArr[40 to 45, 48 to 50] = 333:")
+        out("  assignArr[40] = " + assignArr[40] + " (should be 333)")
+        out("  assignArr[44] = " + assignArr[44] + " (should be 333)")
+        out("  assignArr[49] = " + assignArr[49] + " (should be 333)")
+        out("  assignArr[46] = " + assignArr[46] + " (should be 46)")
+        
+        // Test with regular arrays (not lazy ranges)
+        out()
+        out("8. Range indexing on regular array:")
+        fin regularArr = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"]
+        fin regularSlice = regularArr[2 to 6]
+        out("regularArr[2 to 6]:")
+        out("  Elements: " + regularSlice[0] + ", " + regularSlice[1] + ", " + regularSlice[2] + ", " + regularSlice[3] + ", " + regularSlice[4])
+        
+        // Test assignment on regular array
+        regularArr[0 to 2] = "Z"
+        out("After regularArr[0 to 2] = 'Z':")
+        out("  First 5 elements: " + regularArr[0] + ", " + regularArr[1] + ", " + regularArr[2] + ", " + regularArr[3] + ", " + regularArr[4])
+        
+        // Test negative indices (from end)
+        out()
+        out("9. Negative indices (counting from end):")
+        fin negArr = (1 to 10).collect()
+        out("negArr[-1] = " + negArr[-1] + " (should be 10)")
+        out("negArr[-3] = " + negArr[-3] + " (should be 8)")
+        out("negArr[-5] = " + negArr[-5] + " (should be 6)")
+        
+        // Test negative range
+        fin negSlice = negArr[-5 to -1]
+        out("negArr[-5 to -1] first element: " + negSlice[0] + " (should be 6)")
+        out("negArr[-5 to -1] last element: " + negSlice[4] + " (should be 10)")
+        
+        // Test chained range indexing
+        out()
+        out("10. Chained range indexing:")
+        fin matrix = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]
+        fin matrixSlice = matrix[1 to 2][0 to 1]
+        out("matrix[1 to 2][0 to 1]:")
+        out("  Element at [0][0]: " + matrixSlice[0][0] + " (should be 5)")
+        out("  Element at [0][1]: " + matrixSlice[0][1] + " (should be 6)")
+        out("  Element at [1][0]: " + matrixSlice[1][0] + " (should be 9)")
+        
+        // Test performance with range indexing
+        out()
+        out("11. Performance test with range indexing:")
+        let bigArr : text[] = (0 to 1M).collect()
+        
+        start = now()
+        bigArr[0 to 1M by 1000] = "batch"
+        fin rangeAssignTime = now() - start
+        out("Setting every 1000th element of 1M array: " + rangeAssignTime + " ms")
+        out("bigArr[0] = " + bigArr[0] + " (should be 'batch')")
+        out("bigArr[1000] = " + bigArr[1000] + " (should be 'batch')")
+        out("bigArr[500] = " + bigArr[500] + " (should be 500)")
+        
+        // Compare with traditional loop
+        start = now()
+        for i of (0 to 1M by 1000).collect() {
+            bigArr[i] = "loop"
+        }
+        fin loopAssignTime = now() - start
+        out("Same operation with loop: " + loopAssignTime + " ms")
+        
+        // Test edge cases
+        out()
+        out("12. Edge cases:")
+        fin edgeArr = (1 to 5).collect()
+        
+        // Single element range
+        fin single = edgeArr[3 to 3]
+        out("edgeArr[3 to 3][0] = " + single[0] + " (should be 4)")
+        
+        out()
+        out("13. Verifying array integrity after operations:")
+        out("Original testArr[15] = " + testArr[15] + " (should be 16)")
+        out("Original testArr[25] = " + testArr[25] + " (should be 26)")
+        out("Modified assignArr[35] = " + assignArr[35] + " (should be 35)")
+        out("Modified assignArr[47] = " + assignArr[47] + " (should be 47)")
+        
+        out()
+        out("14. Mixed regular and range indexing:")
+        let mixedArr : text[] = (0 to 100).collect()
+        mixedArr[50] = "middle"
+        mixedArr[25 to 30] = "range"
+        out("mixedArr[49] = " + mixedArr[49] + " (should be 49)")
+        out("mixedArr[50] = " + mixedArr[50] + " (should be 'middle')")
+        out("mixedArr[27] = " + mixedArr[27] + " (should be 'range')")
+        out("mixedArr[75] = " + mixedArr[75] + " (should be 75)")
+
+        out()
+        out("15. High-branch conditional fast-path stress:")
+        let manyBranches : int[] = (0 to 1Qi).collect()
+        /*
+         * match-where: the first n in the range that satisfies the condition wins.
+         * n exists only inside the match, and 'else' is required.
+         * Literal bounds with at most 1000 values expand to if/else-if; others are searched at run time.
+         */
+        for i of (0 to 1Qi).collect()
+            match n of 53 to 4 where i % n == 0
+                manyBranches[i] = n
+            else manyBranches[i] = 1
+
+        out("manyBranches[106] = " + manyBranches[106] + " (should be 53)")
+        out("manyBranches[104] = " + manyBranches[104] + " (should be 52)")
+        out("manyBranches[97] = " + manyBranches[97] + " (should be 1)")
+        out("manyBranches[53] = " + manyBranches[53] + " (should be 53)")
+        out("manyBranches[0] = " + manyBranches[0] + " (should be 53)")
+
+        out()
+        out("16. Pending updates scaling + precedence:")
+        let pendingScale = (0 to 10K).collect()
+        for i of (0 to 199).collect() {
+            pendingScale[i to 10K by 100] = i
+        }
+        out("pendingScale[500] = " + pendingScale[500] + " (should be 100)")
+        out("pendingScale[150] = " + pendingScale[150] + " (should be 150)")
+        out("pendingScale[250] = " + pendingScale[250] + " (should be 150)")
+        out("pendingScale[199] = " + pendingScale[199] + " (should be 199)")
+        out()
+        out("=== All tests completed ===")
+        
+        out()
+        out("=== Range Indexing Summary ===")
+        out("✓ Basic range indexing: arr[2 to 40]")
+        out("✓ Step range indexing: arr[10 to 60 by 2]")
+        out("✓ Multiple ranges: arr[6 to 10, 12 to 24]")
+        out("✓ Range assignment: arr[2 to 40] = value")
+        out("✓ Negative indices: arr[-5 to -1]")
+        ~> ()
+}
+}
+
+class Hello1 {
+    // Another class which is empty.
+}
+
+// An invocation of the method so it runs when the module is executed.
+LazyLoop.main()

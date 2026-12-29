@@ -1,0 +1,26 @@
+unit test.selfcall
+
+share class TailCallOptimization {
+    local countDown(n: int, acc: int) :: result: int {
+        if n == 0 {
+            ~> (result: acc)
+        }
+        ~> (result: ^~(n - 1, acc + 1))
+    }
+
+    share main() {
+        let methodResult = countDown(20000, 0)
+        out("method=" + methodResult)
+
+        let n = 20000
+        let acc = 0
+        let lambdaResult = 0
+        lambdaResult = \(n: int, acc: int) :: result: int {
+            if n == 0 {
+                ~> (result: acc)
+            }
+            ~> (result: ^~(n - 1, acc + 1))
+        }
+        out("lambda=" + lambdaResult)
+    }
+}

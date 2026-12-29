@@ -1,0 +1,112 @@
+unit test.explain
+
+share class SplitSum {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    share main() {
+        out("== guarded sums ==")
+
+        if true {
+            let a = 0
+            for i of 1 to 100 by 3 {
+                if i % 2 == 0 {
+                    a = a + i
+                }
+            }
+            SplitSum.check("step", "" + a, "884")
+        }
+
+        if true {
+            let a = 0
+            for i of 50 to -50 by -7 {
+                if i % 3 == 1 {
+                    a = a + i * i
+                } else {
+                    a = a - 1
+                }
+            }
+            SplitSum.check("descending step", "" + a, "2322")
+        }
+
+        if true {
+            let a = 0
+            let b = 0
+            let c = 0
+            for i of 1 to 1000 {
+                if i % 3 == 0 {
+                    a = a + i
+                } else if i % 5 == 0 {
+                    b = b + i * i
+                } else {
+                    c = c + 1
+                }
+            }
+            SplitSum.check("else if, three accumulators", "" + a + " " + b + " " + c, "166833 45112775 533")
+        }
+
+        if true {
+            let a = 0
+            let b = 0
+            let c = 0
+            for i of -20 to 120 {
+                if i < 40 {
+                    a = a + i
+                } else if 70 <= i {
+                    b = b + i
+                }
+                c = c + i
+            }
+            SplitSum.check("thresholds beside a plain sum", "" + a + " " + b + " " + c, "570 4845 7050")
+        }
+
+        if true {
+            let a = 0
+            let b = 0
+            for i of 30 to -30 {
+                if i != 7 {
+                    if i % 4 == 2 {
+                        a = a + 1
+                        b = b + i
+                    }
+                }
+            }
+            SplitSum.check("nested if, two statements", "" + a + " " + b, "8 128")
+        }
+
+        let big = 0
+        for i of 1 to 1000000000000 {
+            if i < 500000000000 {
+                big = big + i
+            }
+        }
+        SplitSum.check("threshold over 1e12", "" + big, "124999999999750000000000")
+
+        let i = 0
+        let kept = 0
+        for i of 1 to 100 by 3 {
+            if i % 2 == 0 {
+                kept = kept + 1
+            }
+        }
+        SplitSum.check("earlier loop variable keeps the last value", "" + i, "100")
+
+        let k = 7
+        let nest = 0
+        for i of 1 to 100 {
+            for j of 1 to 200 {
+                for k of 1 to 300 {
+                    nest = nest + 1
+                }
+            }
+        }
+        SplitSum.check("nest reusing an earlier variable", "" + nest + " " + k, "6000000 300")
+    }
+}

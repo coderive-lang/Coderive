@@ -1,0 +1,27 @@
+unit test.scimath
+
+use {
+    std.math.*,
+    std.scimath.Complex,
+    std.scimath.distribution.*
+}
+
+share class SciMathStandardLibraryComprehensive {
+    share main() {
+        out("== scimath standard library comprehensive ==")
+
+        let z1 = Complex.make(1, 2)
+        let z2 = Complex.make(3, 4)
+        let zAdd = Complex.add(z1, z2)
+        let zMul = Complex.mul(z1, z2)
+        out(Complex.real(z1))
+        out(Complex.imag(z1))
+        out(zAdd[0])
+        out(zAdd[1])
+        out(zMul[0])
+        out(zMul[1])
+        out(Complex.abs([3, 4]))
+
+        out("== done ==")
+    }
+}

@@ -1,0 +1,24 @@
+unit test.policies
+
+policy Accept {
+    accept(n: type) :: type
+}
+
+share class Node with Accept {
+    policy accept(n: type) :: type {
+        // Implementation here
+        ~> (n)
+    }
+}
+
+share class ChildNode is Node {
+    policy accept(n: type) :: type {
+        ~> (n)
+    }
+}
+
+share class Main {
+    share main() {
+        out("it parsed correctly.")
+    }
+}

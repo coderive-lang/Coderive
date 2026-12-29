@@ -1,0 +1,11 @@
+unit test.breaktargetinvalid
+
+share class BreakTargetInvalid {
+    share main() {
+        let k = 1
+        for i of 1 to 3 {
+            if i == 2 { break k }
+            out("i=" + i)
+        }
+    }
+}

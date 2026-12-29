@@ -1,0 +1,10 @@
+unit test.loopvarscopeinvalid
+
+share class LoopVarScopeInvalid {
+    share main() {
+        for i of 1 to 3 {
+            out("inside i=" + i)
+        }
+        out("after i=" + i)
+    }
+}

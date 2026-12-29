@@ -1,0 +1,47 @@
+unit test.explain
+
+share class Triangular {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    share main() {
+        let t1 = 0
+        for i of 1 to 100 { for j of 1 to i { t1 = t1 + j } }
+        Triangular.check("t1", "" + t1, "171700")
+
+        let t2 = 0
+        for i of 1 to 50 { for j of i to 50 { t2 = t2 + i * j } }
+        Triangular.check("t2", "" + t2, "834275")
+
+        let t3 = 0
+        for i of 1 to 20 { for j of 1 to i { for k of 1 to j { t3 = t3 + 1 } } }
+        Triangular.check("t3", "" + t3, "1540")
+
+        let flip = 0
+        for i of 1 to 3 { for j of 2 to i { flip = flip + j } }
+        Triangular.check("flip", "" + flip, "10")
+
+        let e1 = 0
+        for i of 1 to 100 { for j of i + 1 to 100 by 1 { e1 = e1 + j } }
+        Triangular.check("e1", "" + e1, "333300")
+
+        let e2 = 0
+        for i of 1 to 30 { for j of 1 to i - 1 by 1 { for k of j + 1 to i - 1 by 1 { e2 = e2 + 1 } } }
+        Triangular.check("e2", "" + e2, "4060")
+
+        let e3 = 0
+        for i of 1 to 10 { for j of i + 3 to 10 by 1 { e3 = e3 + j } }
+        Triangular.check("e3", "" + e3, "224")
+
+        let big = 0
+        for i of 1 to 1000000 { for j of 1 to i { big = big + 1 } }
+        Triangular.check("big", "" + big, "500000500000")
+    }
+}

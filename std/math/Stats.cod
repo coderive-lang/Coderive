@@ -1,0 +1,98 @@
+unit std.math
+
+// Descriptive statistics helpers over numeric arrays.
+share class Stats {
+    share mean(values: []) :: int|float {
+        if values.size == 0 { ~> (0) }
+        let sum: int|float = 0
+        for i of 0 to values.size - 1 {
+            sum = sum + values[i]
+        }
+        ~> (sum / values.size)
+    }
+
+    share median(values: []) :: int|float {
+        let n = values.size
+        if n == 0 { ~> (0) }
+        let data = (0 to n - 1).collect()
+        for i of 0 to n - 1 {
+            data[i] = values[i]
+        }
+
+        for i of 0 to n - 1 {
+            for j of i + 1 to n - 1 {
+                if data[j] < data[i] {
+                    let t = data[i]
+                    data[i] = data[j]
+                    data[j] = t
+                }
+            }
+        }
+
+        let mid = n / 2
+        if n % 2 == 1 {
+            ~> (data[mid])
+        }
+        ~> ((data[mid - 1] + data[mid]) / 2)
+    }
+
+    share mode(values: []) :: int|float {
+        if values.size == 0 { ~> (0) }
+        let bestValue = values[0]
+        let bestCount: int = 1
+
+        for i of 0 to values.size - 1 {
+            let count: int = 1
+            for j of i + 1 to values.size - 1 {
+                if values[j] == values[i] {
+                    count = count + 1
+                }
+            }
+            if count > bestCount {
+                bestCount = count
+                bestValue = values[i]
+            }
+        }
+
+        ~> (bestValue)
+    }
+
+    share variance(values: []) :: int|float {
+        if values.size == 0 { ~> (0) }
+        let mu = Stats.mean(values)
+        let sumSq: int|float = 0
+        for i of 0 to values.size - 1 {
+            let d = values[i] - mu
+            sumSq = sumSq + d * d
+        }
+        ~> (sumSq / values.size)
+    }
+
+    share stddev(values: []) :: int|float {
+        ~> (Core.sqrt(Stats.variance(values)))
+    }
+
+    share runningMean(values: []) :: [] {
+        if values.size == 0 { ~> ([]) }
+        let outArr = (0 to values.size - 1).collect()
+        let sum: int|float = 0
+        for i of 0 to values.size - 1 {
+            sum = sum + values[i]
+            outArr[i] = sum / (i + 1)
+        }
+        ~> (outArr)
+    }
+
+    share runningStddev(values: []) :: [] {
+        if values.size == 0 { ~> ([]) }
+        let means = Stats.runningMean(values)
+        let outArr = (0 to values.size - 1).collect()
+        let sumSq: int|float = 0
+        for i of 0 to values.size - 1 {
+            let d = values[i] - means[i]
+            sumSq = sumSq + d * d
+            outArr[i] = Core.sqrt(sumSq / (i + 1))
+        }
+        ~> (outArr)
+    }
+}

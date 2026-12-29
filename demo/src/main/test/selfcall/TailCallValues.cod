@@ -1,0 +1,43 @@
+unit test.selfcall
+
+share class TailCallValues {
+    share check(label: text, actual: text, expected: text) {
+        if actual == expected {
+            out("PASS " + label)
+            ~> ()
+        }
+        out("FAIL " + label)
+        out("  actual:   " + actual)
+        out("  expected: " + expected)
+    }
+
+    local sumTo(n: int, acc: int) :: result: int {
+        if n == 0 {
+            ~> (result: acc)
+        }
+        ~> (result: ^~(n - 1, acc + n))
+    }
+
+    local fact(n: int) :: result: int {
+        if n <= 1 {
+            ~> (result: 1)
+        }
+        ~> (result: n * ^~(n - 1))
+    }
+
+    local parity(n: int, flag: int) :: result: int {
+        if n == 0 {
+            ~> (result: flag)
+        }
+        if flag == 0 {
+            ~> (result: ^~(n - 1, 1))
+        }
+        ~> (result: ^~(n - 1, 0))
+    }
+
+    share main() {
+        TailCallValues.check("tail sum 50000", "" + sumTo(50000, 0), "1250025000")
+        TailCallValues.check("non-tail factorial 10", "" + fact(10), "3628800")
+        TailCallValues.check("tail parity 30001", "" + parity(30001, 0), "1")
+    }
+}
