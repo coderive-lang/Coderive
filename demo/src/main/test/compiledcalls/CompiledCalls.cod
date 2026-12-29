@@ -1,0 +1,18 @@
+unit test.compiledcalls
+
+use {std.math.NumberTheory}
+
+share class CompiledCalls {
+    share tag() :: text { ~> ("self") }
+
+    share main() {
+        // this.name() where there is no instance
+        out(this.tag())
+        this.show()
+        // static call written with its unit
+        out(math.NumberTheory.gcd(12, 18))
+        out(NumberTheory.lcm(4, 6))
+    }
+
+    share show() { out(this.tag()) }
+}
