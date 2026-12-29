@@ -1154,6 +1154,30 @@ public final class Executor implements cod.runtime.FunctionInvoker {
                         break;
                     }
 
+                    // this.name() where there is no instance (such as in main) is a plain call.
+                    if (targetObj == null && "this".equals(currentArtifact.registerTable.getName(
+                            Instruction.value(inst1, 1)))) {
+                        Function self = null;
+                        for (Function f : currentArtifact.functions) {
+                            if (funcName.equals(f.name)) {
+                                self = f;
+                                break;
+                            }
+                        }
+                        if (self != null) {
+                            cod.bytecode.Closure callerClosure = currentClosure;
+                            if (self != fn) currentClosure = null;
+                            Object selfResult;
+                            try {
+                                selfResult = executeFunction(self, callArgs, state, objRegs, primRegs, types);
+                            } finally {
+                                currentClosure = callerClosure;
+                            }
+                            assignRegister(dest, unwrapSingleSlot(selfResult), objRegs, primRegs, types);
+                            break;
+                        }
+                    }
+
                     if (targetObj instanceof cod.runtime.ObjectInstance && astBridge != null) {
                         Object objResult = astBridge.invokeObjectMethod((cod.runtime.ObjectInstance) targetObj, funcName, callArgs);
                         assignRegister(dest, objResult, objRegs, primRegs, types);

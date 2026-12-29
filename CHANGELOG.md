@@ -27,12 +27,11 @@ old number, and the text of older entries still uses the old numbers.
 - Edited files no longer run an older cached program.
 - `p.name()` returns the whole value in compiled mode.
 - Assigning to an empty field works.
+- `this.name()` works in compiled mode where there is no instance, such as in `main`.
+- Static calls written with their unit, such as `math.NumberTheory.gcd()`, work in compiled mode.
 
 ### Known bugs
-- `by *2` and `by /2` loop steps fail.
-- Text ranges such as `"aa" to "zz"` do not work.
-- `this.name()` fails in compiled mode.
-- Static calls into library classes are only partly supported in compiled mode.
+- Library methods that call `Core.*` fail with "Method not found", in both modes.
 
 ## [v0.17.0] - Runtime & Repo Consolidation - May 3, 2026 (was 0.9.6)
 

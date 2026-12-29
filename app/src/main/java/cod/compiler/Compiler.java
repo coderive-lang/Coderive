@@ -1828,7 +1828,9 @@ public final class Compiler extends Visitor<Void> {
         if (node.qualifiedName == null) return false;
         int dot = node.qualifiedName.lastIndexOf('.');
         if (dot <= 0) return false;
-        return Character.isUpperCase(node.qualifiedName.charAt(0));
+        // The receiver may carry its unit (math.NumberTheory.gcd), so test its last segment.
+        int start = node.qualifiedName.lastIndexOf('.', dot - 1) + 1;
+        return Character.isUpperCase(node.qualifiedName.charAt(start));
     }
 
     /** Marker for a skipped (`_`) argument. The executor turns it into the interpreter's skip marker. */
@@ -1863,8 +1865,14 @@ public final class Compiler extends Visitor<Void> {
 
     @Override
     public Void visit(PropertyAccess node) {
-        visit(node.left);
-        int currentTargetReg = lastExprReg;
+        int currentTargetReg;
+        if (node.left instanceof This && node.right instanceof MethodCall) {
+            // Keep the `this` register itself so the executor can tell a self call from a null receiver.
+            currentTargetReg = artifact.registerTable.intern("this");
+        } else {
+            visit(node.left);
+            currentTargetReg = lastExprReg;
+        }
 
         Expr currentProp = node.right;
 
