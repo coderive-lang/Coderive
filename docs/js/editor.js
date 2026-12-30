@@ -35,7 +35,7 @@
         resetBtn.addEventListener('click', function() {
             if (window.CodREPLRunner) {
                 CodREPLRunner.reset();
-                setStatus('✅ JS state reset');
+                setStatus('ready', 'JS state reset');
             }
         });
 
@@ -44,19 +44,19 @@
 
         function runProgram() {
             var src = input.value || '';
-            setStatus('⏳ Running...');
+            setStatus('loading', 'Running...');
             runJs(src);
         }
 
         function runJs(src) {
             if (!window.CodREPLRunner || typeof CodREPLRunner.compileAndRun !== 'function') {
                 output.textContent = 'JS runtime unavailable.';
-                setStatus('❌ JS runtime unavailable');
+                setStatus('error', 'JS runtime unavailable');
                 return;
             }
             var result = CodREPLRunner.compileAndRun(src, { reset: false });
             renderOutput(result || '');
-            setStatus('✅ Ran with JavaScript runtime');
+            setStatus('ready', 'Ran with JavaScript runtime');
         }
     }
 
@@ -86,9 +86,10 @@
         layer.scrollLeft = input.scrollLeft;
     }
 
-    function setStatus(text) {
-        var status = document.getElementById('editorStatus');
-        if (status) status.textContent = text;
+    function setStatus(icon, text) {
+        var el = document.getElementById('editorStatus');
+        // Both arguments are fixed strings from this file, never user input.
+        if (el) el.innerHTML = '<svg class="icon icon-' + icon + '" aria-hidden="true"><use href="assets/icons.svg#' + icon + '"></use></svg>' + text;
     }
 
     document.addEventListener('partialsLoaded', initEditor);

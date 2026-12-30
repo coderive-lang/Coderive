@@ -1,80 +1,69 @@
-/* index.css - Base styles with page stacking */
+/* index.css - Design tokens, base styles and shared header */
+:root {
+    --bg: #0a0f1f;
+    --surface: #111930;
+    --line: #222d4d;
+    --text: #e8edfb;
+    --muted: #9fabca;
+    --blue: #2950ff;
+    --cyan: #00d0ff;
+    --mono: 'JetBrains Mono Light', ui-monospace, monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { min-height: 100vh; background: var(--bg); }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--text); line-height: 1.6; }
+.page { display: none; min-height: 100vh; }
+.page.active { display: block; }
+.wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+a { color: var(--cyan); }
+code { font-family: var(--mono); font-size: .92em; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+.site-header { border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.brand img { display: block; width: 132px; }
+.site-nav { display: flex; gap: 28px; }
+.site-nav a { color: var(--muted); text-decoration: none; font-size: 15px; }
+.site-nav a:hover, .site-nav a[aria-current] { color: var(--text); }
+.hamburger-btn { display: none !important; }
+@media (max-width: 720px) {
+    .site-nav { display: none; }
+    .hamburger-btn { display: inline-flex !important; width: 40px; height: 40px; }
 }
 
-html, body {
-    margin: 0;
-    padding: 0;
-    min-height: 100vh;
-    background-color: #121212;
-}
+#playgroundPage .runtime-note, #editorPage .runtime-note { color: var(--muted); font-size: 14px; padding-top: 16px; }
+body .drawer, body .drawer-header, body #loading-indicator { background: var(--surface); border-color: var(--line); }
+body #editorPage, body #playgroundPage, body #docsPage, body #homePage { background: var(--bg); }
 
-body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    color: #e0e0e0;
-}
+/* Playground and editor: match the site colors and spacing */
+#playgroundPage .playground-container, #editorPage .editor-container { max-width: 1080px; margin: 0 auto; padding: 16px 20px 32px; background: var(--bg); border: 0; }
+#playgroundPage .playground-header { padding: 0 0 12px; background: none; border: 0; }
+#playgroundPage .playground-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#playgroundPage .repl-main { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+#playgroundPage .repl-output, #playgroundPage .repl-input-line, #editorPage .editor-pane { background: var(--surface); border-color: var(--line); }
+#playgroundPage .repl-input-highlight, #editorPage .editor-highlight-layer, #editorPage .editor-output { background: var(--bg); border-color: var(--line); }
+#playgroundPage .playground-btn, #editorPage .playground-btn { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+#editorPage #editorRunBtn { background: var(--blue); border-color: var(--blue); color: #fff; }
 
-/* Page stacking - FIXED */
-.page {
-    display: none;
-    position: relative;
-    width: 100%;
-    min-height: 100vh;
-}
+/* Playground: fit the screen so the input line stays visible */
+#playgroundPage.active { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 420px; }
+#playground-container { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+#playground-container > * { flex-shrink: 0; }
+#playgroundPage .site-header, #playgroundPage .runtime-note { width: 100%; }
+#playgroundPage .playground-container { flex: 1 1 0; min-height: 0; width: 100%; display: flex; flex-direction: column; padding-bottom: 16px; }
+#playgroundPage .repl-main { flex: 1; height: auto; min-height: 0; }
+#playgroundPage .repl-output { min-height: 0; }
+#playgroundPage .repl-input-line { padding: 12px; }
+#playgroundPage .repl-input-wrap { min-width: 0; }
+#playgroundPage .repl-input, #playgroundPage .repl-input-highlight { font: 16px/22px var(--mono); padding: 8px 12px; height: 40px; }
+#playgroundPage .repl-input { display: block; width: 100%; background: transparent; }
+#playgroundPage .repl-input-highlight { border: 1px solid transparent; }
 
-.page.active {
-    display: block;
-}
-
-/* Ensure app container takes full width */
-#app {
-    width: 100%;
-    min-height: 100vh;
-    position: relative;
-}
-
-/* Loading indicator */
-#loading-indicator {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    color: #e0e0e0;
-    font-family: 'JetBrains Mono Light', monospace;
-    z-index: 9999;
-    background: #1a1a1a;
-    padding: 20px;
-    border-radius: 8px;
-    border: 1px solid #333;
-}
-
-/* Error display */
-#error-display {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: #ff4444;
-    color: white;
-    padding: 10px;
-    font-family: monospace;
-    display: none;
-    z-index: 10000;
-}
-
-/* Shared utility classes */
-.divider {
-    width: 100%;
-    height: 1px;
-    background-color: #444;
-    margin: 0;
-    border: none;
-}
-
-.comment {
-    color: #6272a4;
-}
+/* Icons (assets/icons.svg) */
+.icon { width: 1.25em; height: 1.25em; flex: none; vertical-align: -.25em; }
+.playground-btn .icon, .badge .icon, #loading-indicator .icon { margin-right: 6px; }
+.drawer-item a .icon { margin-right: 12px; }
+.hamburger-btn .icon, .drawer-close .icon { width: 24px; height: 24px; }
+.icon-loading { animation: icon-spin 1s linear infinite; }
+@keyframes icon-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .icon-loading { animation: none; } }

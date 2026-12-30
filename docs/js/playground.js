@@ -20,7 +20,7 @@
 
         // The JS interpreter is already loaded synchronously — no waiting needed.
         var status = document.getElementById('apiStatus');
-        if (status) status.textContent = '✅ Runtime ready';
+        if (status) status.innerHTML = '<svg class="icon icon-ready" aria-hidden="true"><use href="assets/icons.svg#ready"></use></svg>Runtime ready';
 
         input.disabled = false;
         input.focus();
@@ -42,6 +42,7 @@
 
         var input = document.getElementById('repl-input');
         input.value = '';
+        updateInputHighlight('');
 
         try {
             var result = CodREPLRunner.eval(line);
