@@ -1372,9 +1372,24 @@ public final class Executor implements cod.runtime.FunctionInvoker {
                         sz = ((LazyArray) array).size();
                     } else if (array instanceof List) {
                         sz = ((List<?>) array).size();
+                    } else if (array instanceof String) {
+                        sz = ((String) array).length();
                     }
                     if (dest >= 0) {
                         primRegs[dest] = sz;
+                        types[dest] = TypeChecker.MASK_INT;
+                    }
+                    break;
+                }
+
+                case Instruction.Opcode.LSTEP: {
+                    Object stepObj = value(inst0, inst1, 0, objRegs, primRegs, types, state);
+                    long step = toNumeric(stepObj).longValue();
+                    if (step <= 0) {
+                        throw new ProgramError("Array step must be positive");
+                    }
+                    if (dest >= 0) {
+                        primRegs[dest] = step;
                         types[dest] = TypeChecker.MASK_INT;
                     }
                     break;

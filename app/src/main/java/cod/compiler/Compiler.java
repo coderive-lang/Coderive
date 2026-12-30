@@ -1103,6 +1103,12 @@ public final class Compiler extends Visitor<Void> {
 
     private void generateSequentialLoop(For node, int rangeReg, List<Stmt> body) {
         LoopStructure loop = createLoopStructure(rangeReg, node.iterator);
+        int stepReg = -1;
+        if (node.arraySource != null && node.step != null) {
+            visit(node.step);
+            stepReg = nextTempId();
+            fn.i1(Instruction.Opcode.LSTEP, stepReg, 0, Instruction.Kinds.REG, lastExprReg);
+        }
         int condReg = emitLoopCondition(loop);
         emitLoopExit(condReg, loop.exitLabel);
 
@@ -1130,7 +1136,12 @@ public final class Compiler extends Visitor<Void> {
         }
 
         placeLabel(skipLabel);
-        emitLoopIncrement(loop.iterVar);
+        if (stepReg < 0) {
+            emitLoopIncrement(loop.iterVar);
+        } else {
+            fn.i2(Instruction.Opcode.ADD, loop.iterVar, 0,
+                    Instruction.Kinds.REG, loop.iterVar, Instruction.Kinds.REG, stepReg);
+        }
         emitLoopBack(loop.loopLabel);
         placeLabel(loop.exitLabel);
     }
@@ -2356,6 +2367,14 @@ private Void visitMultiAssignment(Assign node) {
 
         List<Stmt> body = node.body != null ? node.body.statements : null;
         if (body == null || body.isEmpty()) return null;
+
+        // The loop reductions below assume every element is visited, so "by" runs as a plain loop.
+        if (node.arraySource != null && node.step != null) {
+            LoopReport.recordCompiled(node, LoopReport.Outcome.LOOP, null,
+                    "an array loop with a step runs in program order");
+            generateSequentialLoop(node, rangeReg, body);
+            return null;
+        }
 
         if (containsLoopControl(body)) {
             // A reduction replaces the whole loop, so it cannot honour an early exit or a skipped iteration.

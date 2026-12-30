@@ -65,6 +65,8 @@ public final class Instruction {
     public static final byte LCOMMIT =  (2 + LAZY);
     public static final byte LSIZE =  (3 + LAZY);
     public static final byte LSLICE =  (4 + LAZY);
+    /** LSTEP dest, value: the step of a "for x of array by n" loop, which must be positive. */
+    public static final byte LSTEP =  (5 + LAZY);
 
     // Functional (0x50-0x5F)
     public static final byte RANGE =  (0 + FUNC);
