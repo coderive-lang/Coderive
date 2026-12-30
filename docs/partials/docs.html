@@ -26,78 +26,59 @@
     <div class="docs-section searchable-content" id="release-info">
         <h2>Language Reference</h2>
         <p>
-            This documentation includes a full Coderive language specification, not just release-note additions.
-            It covers keywords, symbols, syntax, and runtime behavior as a complete reference.
+            Coderive is pre-v1.0, so syntax and behavior can still change. This page is an overview.
+            The <a href="https://github.com/coderive-lang/Coderive/blob/main/docs/language-spec.md" target="_blank" rel="noopener" class="docs-link">language specification</a>
+            records each rule and what is done in each execution mode.
         </p>
     </div>
 
     <div class="docs-section searchable-content" id="getting-started">
         <h2>Getting Started</h2>
-        <div class="code-block">
-# Build (JDK 8 or later)
+        <div class="code-block"># Build (JDK 8 or later)
 git clone https://github.com/coderive-lang/Coderive.git
 cd Coderive
 mkdir -p out
 javac -d out $(find app/src/main/java -name '*.java')
 
 # Create and run your first program
-echo 'out("Hello, Coderive!")' > hello.cod
-java -cp out cod.Main hello.cod --quiet
-        </div>
-    </div>
-
-    <div class="docs-section searchable-content" id="spec-overview">
-        <h2>Literate Specification (Comprehensive)</h2>
-        <p>
-            This section defines the current Coderive grammar surface and runtime behavior in a literate format:
-            each area explains both <strong>what it is</strong> and <strong>how it is used</strong>.
-        </p>
+echo 'out("Hello, Coderive!")' &gt; hello.cod
+java -cp out cod.Main hello.cod --ast --quiet</div>
+        <p><code>--ast</code> uses the AST interpreter (needed for a script outside a <code>src/main</code> folder), <code>--explain</code> reports reduced loops,
+        <code>--quiet</code> shows only errors, and <code>--help</code> lists all options.</p>
     </div>
 
     <div class="docs-section searchable-content" id="keywords">
         <h2>Keywords</h2>
         <div class="docs-grid">
             <div class="docs-card">
-                <h3>Visibility & Modules</h3>
-                <div class="docs-code">share, local, unit, use</div>
-                <p>
-                    Controls declaration scope/visibility and source organization/imports.
-                </p>
+                <h3>Declarations</h3>
+<div class="docs-code">let, fin</div>
+                <p>Mutable and immutable variables and fields.</p>
             </div>
             <div class="docs-card">
-                <h3>Object & Type System</h3>
-                <div class="docs-code">is, this, super, policy, with, type</div>
-                <p>
-                    Enables inheritance, instance references, and policy-virality contracts.
-                </p>
+                <h3>Modules & Visibility</h3>
+<div class="docs-code">unit, use, share, local</div>
+                <p>Units, imports and visibility.</p>
+            </div>
+            <div class="docs-card">
+                <h3>Classes</h3>
+<div class="docs-code">class, is, with, policy, this, super, unsafe</div>
+                <p>Classes, inheritance, policies and unsafe code.</p>
             </div>
             <div class="docs-card">
                 <h3>Control Flow</h3>
-                <div class="docs-code">if, else, elif, for, of, to, by, break, skip, exit</div>
-                <p>
-                    Structured branching/looping with explicit range iteration syntax.
-                </p>
+<div class="docs-code">if, else, for, of, to, by, break, skip, match, where</div>
+                <p>Branches, loops and matching.</p>
             </div>
             <div class="docs-card">
-                <h3>Core Types & Constants</h3>
-                <div class="docs-code">int, float, text, bool, none, true, false</div>
-                <p>
-                    Built-in primitive/value literals and null-like sentinel.
-                </p>
+                <h3>Types & Values</h3>
+<div class="docs-code">int, float, text, bool, type, range, none, true, false</div>
+                <p><code>is</code> also tests a type.</p>
             </div>
             <div class="docs-card">
-                <h3>Logic & Runtime Controls</h3>
-                <div class="docs-code">all, any, get, set, control, unsafe, builtin</div>
-                <p>
-                    Quantifier-first logic and advanced low-level/runtime interaction controls.
-                </p>
-            </div>
-            <div class="docs-card">
-                <h3>Unsafe Primitive Types</h3>
-                <div class="docs-code">i8, i16, i32, i64, u8, u16, u32, u64, f32, f64</div>
-                <p>
-                    Fixed-width numeric primitives enabled via unsafe declaration context.
-                </p>
+                <h3>Sized Types</h3>
+<div class="docs-code">i8, i16, i32, i64, u8, u16, u32, u64, f32, f64</div>
+                <p>Only valid in unsafe code.</p>
             </div>
         </div>
     </div>
@@ -106,148 +87,139 @@ java -cp out cod.Main hello.cod --quiet
         <h2>Symbols & Operators</h2>
         <div class="docs-grid">
             <div class="docs-card">
-                <h3>Assignment & Return</h3>
-                <div class="docs-code">=, :=, ::, ::=, ~&gt;</div>
-                <p>
-                    Includes typed/inferred declaration and slot-return assignment semantics.
-                </p>
-            </div>
-            <div class="docs-card">
                 <h3>Math & Comparison</h3>
-                <div class="docs-code">+, -, *, /, %, ==, !=, &gt;, &lt;, &gt;=, &lt;=</div>
-                <p>
-                    Standard arithmetic/comparison operators with expression precedence.
-                </p>
+<div class="docs-code">+  -  *  /  %
+==  !=  &lt;  &lt;=  &gt;  &gt;=</div>
+                <p>Arithmetic also works element by element on arrays.</p>
             </div>
             <div class="docs-card">
-                <h3>Range/Sequence Operators</h3>
-                <div class="docs-code">.., #, to, by</div>
-                <p>
-                    Defines range literals, formula shorthand, and step behavior.
-                </p>
+                <h3>Logic & Alternatives</h3>
+<div class="docs-code">!   any[...]   all[...]   a|b</div>
+                <p><code>x == a|b</code> matches any alternative.</p>
             </div>
             <div class="docs-card">
-                <h3>Grouping & Access</h3>
-                <div class="docs-code">( ), [ ], { }, ., , , :</div>
-                <p>
-                    Function calls, arrays/range slices, blocks, member access, and named slots.
-                </p>
-            </div>
-            <div class="docs-card">
-                <h3>Unary/Other Symbols</h3>
-                <div class="docs-code">!, ?, |, &, $, _</div>
-                <p>
-                    Negation and reserved/special token support used by parser/runtime features.
-                </p>
+                <h3>Return</h3>
+<div class="docs-code">~&gt;  ::  :</div>
+                <p>Return values and declare return slots.</p>
             </div>
             <div class="docs-card">
                 <h3>Lambda & Self-Call</h3>
-                <div class="docs-code">\\, &lt;~(...), &lt;~N(...), &lt;~CONST(...)</div>
-                <p>
-                    Lambda syntax and recursive self-call syntax for methods and closures.
-                </p>
+<div class="docs-code">\   $item   ^~(...)   ^~N(...)</div>
+                <p>Lambdas, placeholders and recursion.</p>
             </div>
         </div>
     </div>
 
     <div class="docs-section searchable-content" id="core-syntax">
-        <h2>Core Syntax Behaviors</h2>
+        <h2>Core Syntax</h2>
         <div class="docs-grid">
             <div class="docs-card">
-                <h3>Variables, Constants, Types</h3>
-                <div class="docs-code">
-name := "Coderive"
-age: int = 19
-nums := [1 to 1M]
-MAX_RETRY: int = 5
-                </div>
-                <p>
-                    ALL_CAPS identifiers act as constants and require initializers.
-                </p>
-            </div>
-            
-            <div class="docs-card">
-                <h3>Functions, Slots, Lambdas</h3>
-                <div class="docs-code">
-add := (\a, b) a + b
+                <h3>Variables & Conditions</h3>
+<div class="docs-code">let age: int = 20
+fin role: text = "admin"
 
-local divide(a: int, b: int)
-:: quotient: float, remainder: int {
-    ~> a / b, a % b
-}
-                </div>
-                <p>
-                    Slot contracts are explicit; lambdas and methods support recursive self-call forms.
-                </p>
+if all[age &gt;= 18, role == "admin"|"owner"] {
+    out("Access granted for {role}")
+} else if age &gt;= 16 {
+    out("Almost there")
+}</div>
+                <p>A local needs <code>let</code> or <code>fin</code>.</p>
             </div>
-            
             <div class="docs-card">
-                <h3>Loops & Ranges</h3>
-                <div class="docs-code">
-for i of 1 to 10 by 2 {
-    out(i)
+                <h3>none & Unions</h3>
+<div class="docs-code">let v: int|none = none
+if v is none { out("nothing") }</div>
+                <p><code>is none</code> narrows local variables.</p>
+            </div>
+            <div class="docs-card">
+                <h3>Loops, Ranges & Arrays</h3>
+<div class="docs-code">for i of 1 to 8 by 2 { outs("{i} ") }
+out("")
+
+let grid = [1 to 3, 4 to 6]
+out(grid[1,2])
+
+let nums = (1 to 10).collect()
+out(nums[-5 to -1])</div>
+                <p>Ranges include both ends.</p>
+            </div>
+            <div class="docs-card">
+                <h3>Lambdas</h3>
+<div class="docs-code">let square = \(n) n * n
+out(square(7))</div>
+                <p>A lambda that returns a lambda is auto-curried.</p>
+            </div>
+            <div class="docs-card">
+                <h3>Classes, Slots & Defaults</h3>
+<div class="docs-code">unit calc
+
+share class Calc {
+    local divide(a: int, b: int)
+    :: quotient: float, remainder: int {
+        ~&gt; (a / b, a % b)
+    }
+
+    local greet(name: text, greeting: text = "Hello") :: msg: text {
+        ~&gt; (msg: "{greeting}, {name}!")
+    }
+
+    share main() {
+        let q, r = divide(17, 5)
+        out("{q} r {r}")
+        out(greet("Ada", _))
+    }
+}</div>
+                <p>The class name matches the file name (<code>Calc.cod</code>).</p>
+            </div>
+            <div class="docs-card">
+                <h3>Policies</h3>
+<div class="docs-code">unit people
+
+policy Named {
+    name() :: text
 }
 
-for i of 1..32#*2 { out(i) }
-slice := arr[0 to 50 by 5]
-                </div>
-                <p>
-                    Iteration uses <code>for ... of</code>; <code>for ... in</code> is legacy and unsupported.
-                </p>
+share class Person with Named {
+    policy name() :: text {
+        ~&gt; ("Ada")
+    }
+
+    share main() {
+        let p = Person()
+        out(p.name())
+    }
+}</div>
+                <p>A class must implement every method of its policy (<code>Person.cod</code>).</p>
             </div>
         </div>
     </div>
 
     <div class="docs-section searchable-content" id="runtime-behavior">
-        <h2>Runtime & Semantic Behavior</h2>
+        <h2>Runtime Behavior</h2>
         <div class="docs-grid">
             <div class="docs-card">
-                <h3>Control Flow</h3>
-                <p>
-                    Supports <code>if/elif/else</code>, loop control via <code>break</code> and <code>skip</code>,
-                    and early program/method exit via <code>exit</code>.
-                </p>
+                <h3>Static Checks</h3>
+                <p>Unknown names, and unsafe uses of a value that may be <code>none</code>, are errors before the program runs.</p>
             </div>
             <div class="docs-card">
-                <h3>Quantifier-First Logic</h3>
-                <div class="docs-code">if all[a &gt; 0, b &gt; 0] { ... }
-if any[isAdmin, isOwner] { ... }</div>
-                <p>
-                    Coderive uses <code>all[]</code>/<code>any[]</code> for explicit boolean composition.
-                </p>
+                <h3>Lazy Arrays</h3>
+                <p><code>(0 to 1Qi).collect()</code> allocates nothing until elements are written.</p>
             </div>
             <div class="docs-card">
-                <h3>Self Calls & Recursion</h3>
-                <p>
-                    <code>&lt;~(...)</code> performs self-call recursion; level form is supported for lambda parent access.
-                    The parser requires call parentheses; bare <code>&lt;~</code> is invalid.
-                </p>
+                <h3>Loop Reduction</h3>
+                <p>Some loops are replaced by a formula. Not every loop can be; use <code>--explain</code> to check.</p>
             </div>
             <div class="docs-card">
-                <h3>Auto-Currying</h3>
-                <p>
-                    Under-applied lambdas return closures. Extra arguments can chain into returned lambdas,
-                    enabling practical currying workflows.
-                </p>
+                <h3>Unsafe Code</h3>
+                <p>Unsafe classes and methods can use sized types. Calls from safe code go through <code>safe(...)</code>. Pointer and borrow rules are not fully specified yet.</p>
             </div>
             <div class="docs-card">
-                <h3>Policies</h3>
-                <p>
-                    Policy implementations are viral down inheritance chains; descendants must satisfy inherited policy methods.
-                </p>
+                <h3>Current Limits</h3>
+                <p>Files with top-level <code>let</code> or <code>fin</code> run on the AST interpreter. Static calls into library classes are partial in the VM.</p>
             </div>
             <div class="docs-card">
-                <h3>Natural/Lazy Arrays</h3>
-                <p>
-                    Large ranges are represented lazily with optimized iteration paths and formula-based loop behavior.
-                </p>
-            </div>
-            <div class="docs-card">
-                <h3>CodP-TAC Runtime IR</h3>
-                <p>
-                    Coderive compiles to versioned CodP-TAC artifacts: core TAC operations plus pattern-native opcodes
-                    (RANGE_Q, FILTER, MAP, REDUCE, lazy/slot/formula families), with fusion and optimization passes.
-                </p>
+                <h3>Standard Library</h3>
+                <p><code>std/math</code>, <code>std/scimath</code> and <code>std/json</code>.</p>
             </div>
         </div>
     </div>
@@ -258,25 +230,25 @@ if any[isAdmin, isOwner] { ... }</div>
             <div class="docs-card">
                 <h3>GitHub Repository</h3>
                 <p>Source code, issues, and contributions</p>
-                <a href="https://github.com/DanexCodr/Coderive" target="_blank" class="docs-link">github.com/DanexCodr/Coderive →</a>
+                <a href="https://github.com/coderive-lang/Coderive" target="_blank" rel="noopener" class="docs-link">github.com/coderive-lang/Coderive →</a>
             </div>
             
             <div class="docs-card">
                 <h3>Discord Community</h3>
                 <p>Get help, discuss features, and connect</p>
-                <a href="https://discord.gg/VqrJSmEgQp" target="_blank" class="docs-link">Join Discord →</a>
+                <a href="https://discord.gg/5Ne3wrXCX" target="_blank" rel="noopener" class="docs-link">Join Discord →</a>
             </div>
             
             <div class="docs-card">
                 <h3>License</h3>
                 <p>Open source license information</p>
-                <a href="https://github.com/DanexCodr/Coderive/blob/main/LICENSE" target="_blank" class="docs-link">View License →</a>
+                <a href="https://github.com/coderive-lang/Coderive/blob/main/LICENSE" target="_blank" rel="noopener" class="docs-link">View License →</a>
             </div>
             
             <div class="docs-card">
-                <h3>GitHub Wiki Spec</h3>
-                <p>Wiki-ready full language specification markdown</p>
-                <a href="https://github.com/DanexCodr/Coderive/wiki" target="_blank" class="docs-link">Open Wiki →</a>
+                <h3>Language Specification</h3>
+                <p>Full rules and implementation status</p>
+                <a href="https://github.com/coderive-lang/Coderive/blob/main/docs/language-spec.md" target="_blank" rel="noopener" class="docs-link">Open Specification →</a>
             </div>
         </div>
     </div>

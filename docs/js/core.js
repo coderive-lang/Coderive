@@ -96,7 +96,7 @@ window.Coderive = (function() {
     // Version fetcher — reads the VERSION file from GitHub and updates all
     // elements with the class "coderive-version".
     async function fetchVersion() {
-        const versionUrl = 'https://raw.githubusercontent.com/DanexCodr/Coderive/main/VERSION';
+        const versionUrl = 'https://raw.githubusercontent.com/coderive-lang/Coderive/main/VERSION';
         try {
             const response = await fetch(versionUrl);
             if (!response.ok) throw new Error(`HTTP ${response.status}`);

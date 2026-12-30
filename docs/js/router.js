@@ -3,7 +3,7 @@
     'use strict';
     
     const routes = {
-        '#home': { id: 'homePage', title: 'Coderive · Modern language for Java 7' },
+        '#home': { id: 'homePage', title: 'Coderive · Safe. Fast. Clear.' },
         '#docs': { id: 'docsPage', title: 'Coderive · Documentation' },
         '#playground': { id: 'playgroundPage', title: 'Coderive · Playground' },
         '#editor': { id: 'editorPage', title: 'Coderive · Editor' }

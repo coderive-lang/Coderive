@@ -10,18 +10,18 @@
             <span class="coderive-text">Coderive</span>
         </div>
         <div class="description">
-            A fast, modern, general-purpose language with focus on being mobile-friendly, array manipulation, and AI integration and development.
+            Safe. Fast. Clear. A general-purpose programming language that runs on the JVM.
         </div>
     </div>
 
     <div class="cta-section">
-        <h2 class="cta-title">Write modern code. Deploy anywhere.</h2>
+        <h2 class="cta-title">Write clear code. Run it on the JVM.</h2>
         <p class="cta-description">
-            Java 7 compatible · Lazy arrays/loops · TAC-centered · No JVM upgrade required
+            Static checks · Lazy arrays · Loop reduction · JDK 8 or later · Pre-v1.0
         </p>
         <div class="cta-buttons">
             <a href="#" class="cta-button primary">Get Started</a>
-            <a href="https://github.com/DanexCodr/Coderive" target="_blank" rel="noopener" class="cta-button secondary">View on GitHub</a>
+            <a href="https://github.com/coderive-lang/Coderive" target="_blank" rel="noopener" class="cta-button secondary">View on GitHub</a>
             <a href="#" class="cta-button tertiary">Try Online</a>
         </div>
     </div>
@@ -34,11 +34,11 @@
     <!-- REPO INFO - BETWEEN TITLE AND CODE -->
     <div class="repo-info">
         <span class="file-path" id="homeFilePath">Loading file path...</span>
-        <a href="https://github.com/DanexCodr/Coderive" target="_blank" rel="noopener" class="repo-link">
+        <a href="https://github.com/coderive-lang/Coderive" target="_blank" rel="noopener" class="repo-link">
             <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/>
             </svg>
-            <span>DanexCodr/Coderive</span>
+            <span>coderive-lang/Coderive</span>
         </a>
     </div>
 
@@ -48,7 +48,7 @@
             <pre id="codeContent"><span class="loading">⏳ Loading .cod file from GitHub...</span></pre>
         </div>
         <div class="code-footer">
-            <a href="https://github.com/DanexCodr/Coderive" target="_blank" rel="noopener" class="view-full" id="homeViewFullLink">
+            <a href="https://github.com/coderive-lang/Coderive" target="_blank" rel="noopener" class="view-full" id="homeViewFullLink">
                 View full file on GitHub →
             </a>
         </div>
@@ -60,87 +60,75 @@
     <div class="features-container">
         <h2 class="features-title">Why Coderive?</h2>
         <div class="features-grid">
-            <!-- Feature 1: Java 7 Compatible -->
             <div class="feature-card">
-                <div class="feature-icon">⚡</div>
-                <h3 class="feature-name">Java 7 Compatible</h3>
+                <div class="feature-icon">🛡️</div>
+                <h3 class="feature-name">Static Checks</h3>
                 <p class="feature-desc">
-                    Write modern code that runs on any Java 7 JVM. No upgrade required. Perfect for enterprise, legacy Android, and embedded systems.
+                    Unknown names and unsafe uses of <code>none</code> are reported before the program runs.
                 </p>
+                <div class="feature-example">let v: int|none = none
+if v is none { out("nothing") }</div>
             </div>
 
-            <!-- Feature 2: CodP-TAC -->
             <div class="feature-card">
                 <div class="feature-icon">⚙️</div>
-                <h3 class="feature-name">CodP-TAC Primary IR</h3>
+                <h3 class="feature-name">Two Execution Modes</h3>
                 <p class="feature-desc">
-                    Coderive-specific Pattern TAC with core TAC + pattern opcodes (RANGE_Q, FILTER, MAP, REDUCE, lazy and slot ops) as first-class IR.
+                    A bytecode VM by default, or an AST interpreter with <code>--ast</code>.
                 </p>
+                <div class="feature-example">java -cp out cod.Main demo/src/main/test/field/Field.cod
+java -cp out cod.Main hello.cod --ast</div>
             </div>
 
-            <!-- Feature 3: Lazy Arrays/Loops -->
             <div class="feature-card">
                 <div class="feature-icon">🌀</div>
-                <h3 class="feature-name">Lazy Arrays / Loops</h3>
+                <h3 class="feature-name">Large Lazy Arrays</h3>
                 <p class="feature-desc">
-                    Quintillion-sized arrays without memory allocation. Range indexing with steps.
+                    A quintillion-element array takes no memory until written. Some loops are reduced to a formula.
                 </p>
-                <div class="feature-example">
-arr := [0 to 1Qi]<br><br>
-<span class="comment">// Powers of 2</span><br>
-exponent := 1<br>
-powerValue := 2<br>
-for i of 1 to 6 {<br>
-   out("2^{exponent} = {powerValue}")<br>
-   exponent = exponent + 1<br>
-   powerValue = powerValue * 2<br>
-}<br><br>
-<span class="comment">// Range indexing</span><br>
-slice := arr[0 to 100 by 10]
-                </div>
+                <div class="feature-example">let huge: text[] = (0 to 1Qi).collect()
+for i of 0 to 1Qi {
+    if i % 2 == 0 { huge[i] = "even" }
+    else          { huge[i] = "odd"  }
+}
+out(huge[24000])</div>
             </div>
 
-            <!-- Feature 4: Lambda Syntax -->
             <div class="feature-card">
                 <div class="feature-icon">λ</div>
                 <h3 class="feature-name">Clean Lambda Syntax</h3>
                 <p class="feature-desc">
-                    Simple, readable lambda expressions with the backslash.
+                    Short lambda expressions with the backslash.
                 </p>
-                <div class="feature-example">
-add := (\a, b) a + b<br>
-result := add(5, 3)  <span class="comment">// 8</span><br><br>
-empty := (\) {}
-                </div>
+                <div class="feature-example">let square = \(n) n * n
+out(square(7))</div>
             </div>
 
-            <!-- Feature 5: Multiple Returns -->
             <div class="feature-card">
                 <div class="feature-icon">↩️</div>
-                <h3 class="feature-name">Multiple Returns</h3>
+                <h3 class="feature-name">Return Slots</h3>
                 <p class="feature-desc">
-                    Return multiple values with named destructuring.
+                    Declare and return several named values.
                 </p>
-                <div class="feature-example">
-calculate := (a, b, c) {<br>
-   ~> sum: a + b + c, product: a * b * c<br>
-}<br><br>
-sum, prod := [sum, product]:calculate(5, 3, 7)
-                </div>
+                <div class="feature-example">local divide(a: int, b: int)
+:: quotient: float, remainder: int {
+    ~&gt; (a / b, a % b)
+}
+
+let q, r = divide(17, 5)</div>
             </div>
 
-            <!-- Feature 6: Parameter Skipping -->
             <div class="feature-card">
                 <div class="feature-icon">🎯</div>
                 <h3 class="feature-name">Parameter Skipping</h3>
                 <p class="feature-desc">
-                    Skip any parameter with _ to use defaults.
+                    Pass _ to use a default.
                 </p>
-                <div class="feature-example">
-multiply := (x, y = 5) x * y<br>
-result := multiply(10, _)  <span class="comment">// 50</span><br>
-result2 := multiply(10, 3)  <span class="comment">// 30</span>
-                </div>
+                <div class="feature-example">local greet(name: text, greeting: text = "Hello") :: msg: text {
+    ~&gt; (msg: "{greeting}, {name}!")
+}
+
+out(greet("Ada", _))</div>
             </div>
         </div>
     </div>
@@ -149,12 +137,12 @@ result2 := multiply(10, 3)  <span class="comment">// 30</span>
 <!-- Footer -->
 <div class="footer">
     <div class="copyright">
-        © 2025-<span class="currentYear"></span> DanexCodr · Coderive <span class="coderive-version">0.8.4</span>
+        © 2025-<span class="currentYear"></span> DanexCodr · Coderive <span class="coderive-version">v0.18.0</span>
     </div>
     <div class="footer-links">
-        <a href="https://github.com/DanexCodr/Coderive" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/coderive-lang/Coderive" target="_blank" rel="noopener">GitHub</a>
         <a href="#docs" data-route="docs">Documentation</a>
-        <a href="https://discord.gg/VqrJSmEgQp" target="_blank" rel="noopener">Discord</a>
-        <a href="https://github.com/DanexCodr/Coderive/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
+        <a href="https://discord.gg/5Ne3wrXCX" target="_blank" rel="noopener">Discord</a>
+        <a href="https://github.com/coderive-lang/Coderive/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
     </div>
 </div>

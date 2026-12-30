@@ -1,8 +1,8 @@
 // js/home.js - Using core
 (function() {
-    const REPO_API_BASE = 'https://api.github.com/repos/DanexCodr/Coderive/contents';
-    const REPO_RAW_BASE = 'https://raw.githubusercontent.com/DanexCodr/Coderive/main';
-    const REPO_BLOB_BASE = 'https://github.com/DanexCodr/Coderive/blob/main';
+    const REPO_API_BASE = 'https://api.github.com/repos/coderive-lang/Coderive/contents';
+    const REPO_RAW_BASE = 'https://raw.githubusercontent.com/coderive-lang/Coderive/main';
+    const REPO_BLOB_BASE = 'https://github.com/coderive-lang/Coderive/blob/main';
 
     function encodePath(path) {
         return String(path || '')
