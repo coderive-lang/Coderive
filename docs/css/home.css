@@ -75,15 +75,11 @@
 }
 
 .coderive-logo {
-    width: 100px;
-    height: 100px;
-    object-fit: cover;
+    width: min(320px, 80vw);
+    height: auto;
     margin: 0 0 12px 0;
     padding: 0;
     display: block;
-    border: 2px solid #555;
-    border-radius: 4px;
-    filter: brightness(0.9);
 }
 
 .coderive-text {
