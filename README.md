@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/coderive-lang/Coderive/main/docs/assets/coderive-logo.png" alt="Coderive Logo" width="80%" />
+  <img src="docs/assets/coderive-wordmark.svg" alt="Coderive Logo" width="60%" />
   <h3>Safe. Fast. Clear.</h3>
   <p><em>A general-purpose programming language that runs on the JVM.</em></p>
 
