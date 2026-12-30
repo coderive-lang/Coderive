@@ -85,6 +85,7 @@ public final class ArtifactInspector {
         OPCODE_NAMES[Instruction.Opcode.LSET] = "LSET";
         OPCODE_NAMES[Instruction.Opcode.LCOMMIT] = "LCOMMIT";
         OPCODE_NAMES[Instruction.Opcode.LSIZE] = "LSIZE";
+        OPCODE_NAMES[Instruction.Opcode.LSTEP] = "LSTEP";
         OPCODE_NAMES[Instruction.Opcode.LSLICE] = "LSLICE";
         OPCODE_NAMES[Instruction.Opcode.FSEQ] = "FSEQ";
         OPCODE_NAMES[Instruction.Opcode.FCOND] = "FCOND";

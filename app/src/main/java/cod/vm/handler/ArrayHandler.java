@@ -272,11 +272,23 @@ public class ArrayHandler {
         }
     }
 
+    /** The characters of a text value, each as a one-character text. */
+    static List<Object> characters(String text) {
+        List<Object> result = new java.util.ArrayList<Object>(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            result.add(String.valueOf(text.charAt(i)));
+        }
+        return result;
+    }
+
     @SuppressWarnings("unchecked")
     public Object executeArrayLoop(
         ExecutionContext ctx, For node, String iter, Object arrayObj) {
         try {
             LoopVariableBinding binding = resolveLoopVariableBinding(ctx, iter);
+            if (arrayObj instanceof String) {
+                arrayObj = characters((String) arrayObj);
+            }
             if (arrayObj instanceof LazyArray) {
                 LazyArray natural = (LazyArray) arrayObj;
                 long size = natural.size();

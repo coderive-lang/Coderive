@@ -1088,6 +1088,10 @@ public class LoopHandler {
         
         LoopVariableBinding binding = resolveLoopVariableBinding(ctx, node.iterator);
         
+        if (arrayObj instanceof String) {
+            arrayObj = ArrayHandler.characters((String) arrayObj);
+        }
+        
         if (arrayObj instanceof LazyArray) {
             LazyArray natural = (LazyArray) arrayObj;
             long size = natural.size();
