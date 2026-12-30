@@ -1,21 +1,15 @@
-<!-- Top section - matches home page -->
-<div class="top-section">
-    <div class="hamburger-group">
-        <button class="hamburger-btn" id="docsDrawerToggle" aria-label="Menu">☰</button>
-        <span class="home-text">Documentation</span>
+<header class="site-header">
+    <div class="wrap bar">
+        <a href="#home" data-route="home" class="brand" aria-label="Coderive home"><img src="assets/coderive-wordmark.svg" alt="Coderive"></a>
+        <nav class="site-nav"><a href="#home" data-route="home">Home</a><a href="#docs" data-route="docs" aria-current=page>Documentation</a><a href="#playground" data-route="playground">Playground</a><a href="#editor" data-route="editor">Editor</a><a href="https://github.com/coderive-lang/Coderive" target="_blank" rel="noopener">GitHub</a></nav>
+        <button class="hamburger-btn" id="docsDrawerToggle" aria-label="Menu"><svg class="icon icon-menu" aria-hidden="true"><use href="assets/icons.svg#menu"></use></svg></button>
     </div>
-</div>
-
-<div class="docs-container">
-    <div class="docs-header">
-        <div class="docs-title-group">
-            <h1 class="docs-title">Coderive Documentation</h1>
-        </div>
-        <a href="#home" class="back-home-btn" data-route="home">← Back to Home</a>
-    </div>
-
+</header>
+<div class="wrap docs-layout">
+    <nav class="docs-toc" aria-label="On this page"><button type="button" data-target="release-info">Language Reference</button><button type="button" data-target="getting-started">Getting Started</button><button type="button" data-target="keywords">Keywords</button><button type="button" data-target="symbols">Symbols & Operators</button><button type="button" data-target="core-syntax">Core Syntax</button><button type="button" data-target="runtime-behavior">Runtime Behavior</button><button type="button" data-target="resources">Resources</button></nav>
+    <div class="docs-container">
+        <h1 class="docs-title">Documentation</h1>
     <div class="docs-search-wrap">
-        <img src="assets/spec-logo.svg" alt="Coderive language specification logo" class="docs-spec-logo">
         <div class="docs-search-controls">
             <label for="docsSearchInput" class="docs-search-label">Search Documentation & Specification</label>
             <input id="docsSearchInput" class="docs-search-input" type="search" placeholder="Search keywords, symbols, behavior, syntax..." />
@@ -230,30 +224,28 @@ share class Person with Named {
             <div class="docs-card">
                 <h3>GitHub Repository</h3>
                 <p>Source code, issues, and contributions</p>
-                <a href="https://github.com/coderive-lang/Coderive" target="_blank" rel="noopener" class="docs-link">github.com/coderive-lang/Coderive →</a>
+                <a href="https://github.com/coderive-lang/Coderive" target="_blank" rel="noopener" class="docs-link">github.com/coderive-lang/Coderive</a>
             </div>
             
             <div class="docs-card">
                 <h3>Discord Community</h3>
                 <p>Get help, discuss features, and connect</p>
-                <a href="https://discord.gg/5Ne3wrXCX" target="_blank" rel="noopener" class="docs-link">Join Discord →</a>
+                <a href="https://discord.gg/5Ne3wrXCX" target="_blank" rel="noopener" class="docs-link">Join Discord</a>
             </div>
             
             <div class="docs-card">
                 <h3>License</h3>
                 <p>Open source license information</p>
-                <a href="https://github.com/coderive-lang/Coderive/blob/main/LICENSE" target="_blank" rel="noopener" class="docs-link">View License →</a>
+                <a href="https://github.com/coderive-lang/Coderive/blob/main/LICENSE" target="_blank" rel="noopener" class="docs-link">View License</a>
             </div>
             
             <div class="docs-card">
                 <h3>Language Specification</h3>
                 <p>Full rules and implementation status</p>
-                <a href="https://github.com/coderive-lang/Coderive/blob/main/docs/language-spec.md" target="_blank" rel="noopener" class="docs-link">Open Specification →</a>
+                <a href="https://github.com/coderive-lang/Coderive/blob/main/docs/language-spec.md" target="_blank" rel="noopener" class="docs-link">Open Specification</a>
             </div>
         </div>
     </div>
 
-    <div class="docs-footer">
-        <a href="#" class="back-to-top">↑ Back to Top</a>
     </div>
 </div>

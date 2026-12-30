@@ -10,6 +10,13 @@
             });
         }
 
+        document.querySelectorAll('.docs-toc button').forEach((button) => {
+            button.onclick = () => {
+                const target = document.getElementById(button.dataset.target);
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            };
+        });
+
         const input = document.getElementById('docsSearchInput');
         const meta = document.getElementById('docsSearchMeta');
         const sections = Array.from(document.querySelectorAll('#docsPage .docs-section.searchable-content'));

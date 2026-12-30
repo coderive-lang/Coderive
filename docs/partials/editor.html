@@ -1,18 +1,18 @@
-<div class="top-section">
-    <div class="hamburger-group">
-        <button class="hamburger-btn" id="editorDrawerToggle" aria-label="Menu">☰</button>
-        <span class="home-text">Editor</span>
+<header class="site-header">
+    <div class="wrap bar">
+        <a href="#home" data-route="home" class="brand" aria-label="Coderive home"><img src="assets/coderive-wordmark.svg" alt="Coderive"></a>
+        <nav class="site-nav"><a href="#home" data-route="home">Home</a><a href="#docs" data-route="docs">Documentation</a><a href="#playground" data-route="playground">Playground</a><a href="#editor" data-route="editor" aria-current=page>Editor</a><a href="https://github.com/coderive-lang/Coderive" target="_blank" rel="noopener">GitHub</a></nav>
+        <button class="hamburger-btn" id="editorDrawerToggle" aria-label="Menu"><svg class="icon icon-menu" aria-hidden="true"><use href="assets/icons.svg#menu"></use></svg></button>
     </div>
-    <div class="divider"></div>
-</div>
-
+</header>
+<p class="runtime-note wrap">The browser runtime is older than the JVM language, so newer syntax such as <code>let</code> and <code>fin</code> may not run here.</p>
 <div class="editor-container">
     <div class="editor-header">
         <div class="editor-controls">
-            <button id="editorRunBtn" class="playground-btn">▶ Compile & Run</button>
+            <button id="editorRunBtn" class="playground-btn"><svg class="icon icon-run" aria-hidden="true"><use href="assets/icons.svg#run"></use></svg>Compile & Run</button>
             <button id="editorClearBtn" class="playground-btn secondary">Clear Output</button>
-            <button id="editorResetBtn" class="playground-btn secondary">⟲ Reset JS State</button>
-            <span class="badge" id="editorStatus">✅ Ready</span>
+            <button id="editorResetBtn" class="playground-btn secondary"><svg class="icon icon-reset" aria-hidden="true"><use href="assets/icons.svg#reset"></use></svg>Reset JS State</button>
+            <span class="badge" id="editorStatus"><svg class="icon icon-ready" aria-hidden="true"><use href="assets/icons.svg#ready"></use></svg>Ready</span>
         </div>
     </div>
 
@@ -28,5 +28,5 @@
             <pre id="editorOutput" class="editor-output"></pre>
         </section>
     </div>
-    <p class="editor-note">Syntax highlighting supports Coderive source. The browser runtime may lag behind the JVM language.</p>
+    
 </div>
